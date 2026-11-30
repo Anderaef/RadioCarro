@@ -147,7 +147,22 @@ class _Portada extends StatelessWidget {
                       ),
                     ),
                     Positioned(left: 32, bottom: 22, child: _Accesos(irA: irA)),
-                    Positioned(right: 26, top: 20, child: _Clima()),
+                    Positioned(right: 26, top: 34, child: _Clima()),
+                    const Positioned(
+                      right: 26,
+                      top: 10,
+                      child: IgnorePointer(
+                        child: Text(
+                          'Creado por Anderaef',
+                          style: TextStyle(
+                            fontSize: 12,
+                            letterSpacing: 0.6,
+                            color: Color(0xA6FFFFFF),
+                            shadows: [Shadow(color: Color(0x99000000), blurRadius: 8)],
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 );
               },

@@ -310,11 +310,31 @@ class AppState extends ChangeNotifier {
     _timerMusica = null;
     if (permisoMusica) {
       await _leerMusica();
-      _timerMusica = Timer.periodic(const Duration(seconds: 1), (_) => _leerMusica());
+      var vuelta = 0;
+      _timerMusica = Timer.periodic(const Duration(seconds: 1), (_) {
+        vuelta++;
+        // Con la pantalla apagada se revisa cada 3 segundos para gastar menos.
+        if (pantallaApagada && vuelta % 3 != 0) return;
+        _leerMusica();
+      });
     }
   }
 
+  bool _leyendo = false;
+
   Future<void> _leerMusica() async {
+    if (_leyendo) return; // si la lectura anterior no terminó, no se amontonan
+    _leyendo = true;
+    try {
+      await _leerMusicaAhora();
+    } catch (_) {
+      // si Android no responde, se intenta en la siguiente vuelta
+    } finally {
+      _leyendo = false;
+    }
+  }
+
+  Future<void> _leerMusicaAhora() async {
     final m = await Sistema.musicaActual();
     if (m == null) {
       if (musica != null) {

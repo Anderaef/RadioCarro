@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'comunes.dart';
 import 'estado.dart';
+import 'sistema.dart';
 import 'pantallas/ajustes.dart';
 import 'pantallas/apps.dart';
 import 'pantallas/avisos.dart';
@@ -65,8 +67,49 @@ class MiRadio extends StatelessWidget {
           ),
         ),
         // La pantalla apagada queda encima de todo, incluso del video en pantalla completa.
-        builder: (context, hijo) => _Vigilante(child: hijo ?? const SizedBox.shrink()),
+        // Todo se adapta al tamaño de la pantalla (radio, tablet o celular).
+        builder: (context, hijo) => _Escala(child: _Vigilante(child: hijo ?? const SizedBox.shrink())),
         home: const Raiz(),
+      ),
+    );
+  }
+}
+
+/// Adapta la app a cualquier pantalla. Está diseñada para un mínimo de 1000 x 600:
+/// en pantallas más chicas (celulares o radios de 7") todo se reduce en la misma proporción,
+/// así nada queda pegado ni cortado. En pantallas grandes se usa el espacio extra.
+class _Escala extends StatelessWidget {
+  const _Escala({required this.child});
+  final Widget child;
+
+  static const double _altoBase = 600;
+  static const double _anchoBase = 1000;
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final tam = mq.size;
+    if (tam.isEmpty) return child;
+    final escala = math.min(1.0, math.min(tam.height / _altoBase, tam.width / _anchoBase));
+    if (escala >= 0.999) return child;
+    final logico = Size(tam.width / escala, tam.height / escala);
+    return FittedBox(
+      fit: BoxFit.fill,
+      alignment: Alignment.topLeft,
+      child: SizedBox(
+        width: logico.width,
+        height: logico.height,
+        child: MediaQuery(
+          data: mq.copyWith(
+            size: logico,
+            devicePixelRatio: mq.devicePixelRatio * escala,
+            padding: mq.padding / escala,
+            viewPadding: mq.viewPadding / escala,
+            viewInsets: mq.viewInsets / escala,
+            systemGestureInsets: mq.systemGestureInsets / escala,
+          ),
+          child: child,
+        ),
       ),
     );
   }
@@ -176,7 +219,9 @@ class _RaizState extends State<Raiz> {
     super.initState();
     // Después del primer dibujo: clima, lista de apps y música.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) EstadoScope.leer(context).iniciar();
+      if (!mounted) return;
+      EstadoScope.leer(context).iniciar();
+      _revisarError();
     });
     _ciclo = AppLifecycleListener(
       onResume: () {
@@ -194,6 +239,41 @@ class _RaizState extends State<Raiz> {
   void dispose() {
     _ciclo.dispose();
     super.dispose();
+  }
+
+  /// Si la app se cerró sola la última vez, muestra el error para poder corregirlo.
+  Future<void> _revisarError() async {
+    final error = await Sistema.ultimoError();
+    if (error == null || error.trim().isEmpty || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: C.panel,
+        title: const Text('La app se cerró sola la última vez'),
+        content: SizedBox(
+          width: 640,
+          height: 260,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Toma una captura de esto y mándasela a Anderaef para corregirlo:'),
+              const SizedBox(height: 10),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    error,
+                    style: const TextStyle(fontSize: 12, fontFamily: 'monospace', color: C.claro),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cerrar')),
+        ],
+      ),
+    );
   }
 
   void _irA(int i) => setState(() => _pagina = i);

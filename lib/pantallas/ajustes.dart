@@ -336,7 +336,7 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
         boton(Icons.home_rounded, 'Cambiar app de inicio', Sistema.abrirAjustesInicio),
         const Padding(
           padding: EdgeInsets.only(top: 4),
-          child: Text('Mi Radio · versión 2.0', style: TextStyle(fontSize: 13, color: C.suave)),
+          child: Text('Mi Radio · versión 2.1 · creado por Anderaef', style: TextStyle(fontSize: 13, color: C.suave)),
         ),
       ],
     );

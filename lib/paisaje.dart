@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -170,21 +171,35 @@ class _Nubes extends StatefulWidget {
   State<_Nubes> createState() => _NubesState();
 }
 
-class _NubesState extends State<_Nubes> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 40));
+class _NubesState extends State<_Nubes> {
+  // Las nubes avanzan medio píxel 4 veces por segundo (casi no gasta).
+  final ValueNotifier<double> _x = ValueNotifier<double>(0);
+  Timer? _t;
+  double _direccion = 1;
+  bool _visible = true;
 
   void _ajustarAnimacion() {
     final quieto = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (widget.animar && !quieto) {
-      if (!_c.isAnimating) _c.repeat(reverse: true);
-    } else if (_c.isAnimating) {
-      _c.stop();
+    final mover = widget.animar && !quieto && _visible && widget.paleta.nubes > 0;
+    if (mover && _t == null) {
+      _t = Timer.periodic(const Duration(milliseconds: 250), (_) {
+        var x = _x.value + 0.5 * _direccion;
+        if (x > 50 || x < -50) {
+          _direccion = -_direccion;
+          x = x.clamp(-50, 50).toDouble();
+        }
+        _x.value = x;
+      });
+    } else if (!mover && _t != null) {
+      _t?.cancel();
+      _t = null;
     }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _visible = TickerMode.of(context);
     _ajustarAnimacion();
   }
 
@@ -196,18 +211,19 @@ class _NubesState extends State<_Nubes> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
-    _c.dispose();
+    _t?.cancel();
+    _x.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Las nubes se dibujan una sola vez; la animación solo las desplaza.
+    // Las nubes se dibujan una sola vez; el temporizador solo las desplaza.
     final nubes = RepaintBoundary(child: CustomPaint(painter: _PintorNubes(widget.paleta.nubes)));
-    return AnimatedBuilder(
-      animation: _c,
+    return ValueListenableBuilder<double>(
+      valueListenable: _x,
       child: nubes,
-      builder: (context, hijo) => Transform.translate(offset: Offset(-50 + 100 * _c.value, 0), child: hijo),
+      builder: (context, x, hijo) => Transform.translate(offset: Offset(x, 0), child: hijo),
     );
   }
 }

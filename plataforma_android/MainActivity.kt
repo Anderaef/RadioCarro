@@ -14,6 +14,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -34,6 +35,18 @@ class MainActivity : FlutterActivity() {
     private val pedirVideos = 4101
     private val pedirFoto = 4102
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        guardarErrores()
+        super.onCreate(savedInstanceState)
+    }
+
+    /** Si la app se cierra por un error, lo guarda para mostrarlo la próxima vez que se abra. */
+    private fun guardarErrores() {
+        val anterior = Thread.getDefaultUncaughtExceptionHandler()
+        if (anterior is RegistroErrores) return
+        Thread.setDefaultUncaughtExceptionHandler(RegistroErrores(File(filesDir, "ultimo_error.txt"), anterior))
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, canal).setMethodCallHandler { call, result ->
@@ -52,6 +65,16 @@ class MainActivity : FlutterActivity() {
                 "borrarArchivo" -> {
                     val ruta = call.argument<String>("ruta") ?: ""
                     result.success(ruta.startsWith(filesDir.absolutePath) && File(ruta).delete())
+                }
+                "ultimoError" -> {
+                    val archivo = File(filesDir, "ultimo_error.txt")
+                    val texto = try {
+                        if (archivo.exists()) archivo.readText().take(4000) else null
+                    } catch (e: Exception) {
+                        null
+                    }
+                    archivo.delete()
+                    result.success(texto)
                 }
                 "permisoMusica" -> result.success(tienePermisoMusica())
                 "pedirPermisoMusica" -> result.success(iniciar(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)))
@@ -391,5 +414,19 @@ class MainActivity : FlutterActivity() {
             // sin nombre
         }
         return uri.lastPathSegment?.substringAfterLast('/') ?: "Video"
+    }
+}
+
+class RegistroErrores(
+    private val archivo: File,
+    private val anterior: Thread.UncaughtExceptionHandler?,
+) : Thread.UncaughtExceptionHandler {
+    override fun uncaughtException(hilo: Thread, error: Throwable) {
+        try {
+            archivo.writeText("${java.util.Date()}\n${android.util.Log.getStackTraceString(error)}")
+        } catch (e: Exception) {
+            // no se pudo guardar
+        }
+        anterior?.uncaughtException(hilo, error)
     }
 }

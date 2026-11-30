@@ -212,6 +212,15 @@ class Sistema {
   /// Elige una foto y la copia a la memoria de la app. Devuelve la ruta de la copia.
   static Future<String?> elegirFoto() => _canal.invokeMethod<String>('elegirFoto');
 
+  /// Error que cerró la app la última vez (o null si no hubo).
+  static Future<String?> ultimoError() async {
+    try {
+      return await _canal.invokeMethod<String>('ultimoError');
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Borra una foto vieja guardada por la app.
   static Future<void> borrarArchivo(String ruta) async {
     try {

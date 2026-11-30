@@ -198,6 +198,16 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> with SingleTick
               ),
             ),
           ),
+          const Positioned(
+            right: 24,
+            bottom: 16,
+            child: IgnorePointer(
+              child: Text(
+                'Mi Radio · creado por Anderaef',
+                style: TextStyle(fontSize: 13, letterSpacing: 0.6, color: Color(0x80FFFFFF)),
+              ),
+            ),
+          ),
         ],
       ),
     );

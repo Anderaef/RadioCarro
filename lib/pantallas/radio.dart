@@ -55,8 +55,8 @@ class PaginaRadio extends StatelessWidget {
                                     const Text('Radio FM', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w600)),
                                     const SizedBox(height: 8),
                                     ConstrainedBox(
-                                      constraints: BoxConstraints(maxWidth: 520),
-                                      child: Text(
+                                      constraints: const BoxConstraints(maxWidth: 520),
+                                      child: const Text(
                                         'Se abre la app de radio de tu equipo. La música sigue sonando cuando regresas al inicio.',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(fontSize: 17, color: C.suave, height: 1.5),

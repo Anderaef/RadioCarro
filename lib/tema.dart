@@ -253,22 +253,28 @@ class Ecualizador extends StatefulWidget {
   State<Ecualizador> createState() => _EcualizadorState();
 }
 
-class _EcualizadorState extends State<Ecualizador> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+class _EcualizadorState extends State<Ecualizador> {
+  // Las barras cambian 8 veces por segundo con un temporizador: se ve igual de vivo
+  // pero gasta mucho menos que una animación a 60 cuadros por segundo.
+  final ValueNotifier<int> _paso = ValueNotifier<int>(0);
+  Timer? _t;
+  bool _visible = true;
 
   void _ajustar() {
     final quieto = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (widget.activo && !quieto) {
-      if (!_c.isAnimating) _c.repeat();
-    } else if (_c.isAnimating) {
-      _c.stop();
+    final mover = widget.activo && !quieto && _visible;
+    if (mover && _t == null) {
+      _t = Timer.periodic(const Duration(milliseconds: 125), (_) => _paso.value++);
+    } else if (!mover && _t != null) {
+      _t?.cancel();
+      _t = null;
     }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _visible = TickerMode.of(context);
     _ajustar();
   }
 
@@ -280,55 +286,84 @@ class _EcualizadorState extends State<Ecualizador> with SingleTickerProviderStat
 
   @override
   void dispose() {
-    _c.dispose();
+    _t?.cancel();
+    _paso.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.alto,
-      child: ExcludeSemantics(
-        child: AnimatedBuilder(
-          animation: _c,
-          builder: (context, _) {
-            final barras = List<Widget>.generate(widget.barras, (i) {
-              final base = 0.45 + 0.55 * ((i * 37) % 10) / 10;
-              final fase = (_c.value + i * 0.13) * 2 * math.pi;
-              final f = 0.3 + 0.7 * (0.5 + 0.5 * math.sin(fase));
-              return Container(
-                width: widget.ancho,
-                height: widget.alto * base * f,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [C.cian, Color(0xFF8B7CFF)],
-                  ),
-                ),
-              );
-            });
-            if (widget.repartir) {
-              return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: barras);
-            }
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < barras.length; i++) ...[
-                  if (i > 0) SizedBox(width: widget.separacion),
-                  barras[i],
-                ],
-              ],
-            );
-          },
+    final w = widget;
+    final anchoMin = w.barras * w.ancho + (w.barras - 1) * w.separacion;
+    return ExcludeSemantics(
+      child: RepaintBoundary(
+        child: LayoutBuilder(
+          builder: (context, c) => SizedBox(
+            height: w.alto,
+            width: w.repartir && c.hasBoundedWidth ? c.maxWidth : anchoMin,
+            child: CustomPaint(
+            painter: _PintorEcualizador(
+              paso: _paso,
+              barras: w.barras,
+              ancho: w.ancho,
+              separacion: w.separacion,
+              repartir: w.repartir,
+              activo: w.activo,
+            ),
+          ),
+        ),
         ),
       ),
     );
   }
 }
 
-/// Reconstruye su contenido cada cierto tiempo (para la hora).
+class _PintorEcualizador extends CustomPainter {
+  _PintorEcualizador({
+    required this.paso,
+    required this.barras,
+    required this.ancho,
+    required this.separacion,
+    required this.repartir,
+    required this.activo,
+  }) : super(repaint: paso);
+
+  final ValueNotifier<int> paso;
+  final int barras;
+  final double ancho;
+  final double separacion;
+  final bool repartir;
+  final bool activo;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (barras <= 0) return;
+    final hueco = repartir && barras > 1 ? (size.width - barras * ancho) / (barras - 1) : separacion;
+    final pintura = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [C.cian, Color(0xFF8B7CFF)],
+      ).createShader(Offset.zero & size);
+    final t = paso.value;
+    for (var i = 0; i < barras; i++) {
+      final base = 0.45 + 0.55 * ((i * 37) % 10) / 10;
+      final fase = (t * 0.11 + i * 0.13) * 2 * math.pi;
+      final f = activo ? 0.3 + 0.7 * (0.5 + 0.5 * math.sin(fase)) : 0.35;
+      final alto = size.height * base * f;
+      final x = i * (ancho + hueco);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height - alto, ancho, alto), const Radius.circular(2)),
+        pintura,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PintorEcualizador old) =>
+      old.barras != barras || old.ancho != ancho || old.separacion != separacion || old.repartir != repartir || old.activo != activo;
+}
+
 class ConReloj extends StatefulWidget {
   const ConReloj({super.key, required this.builder, this.cada = const Duration(seconds: 10)});
   final Widget Function(BuildContext context, DateTime ahora) builder;
