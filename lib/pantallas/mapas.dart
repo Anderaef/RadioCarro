@@ -110,7 +110,7 @@ class _PaginaMapasState extends State<PaginaMapas> {
                 child: Vidrio(
                   padding: EdgeInsets.zero,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(10),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -122,8 +122,8 @@ class _PaginaMapasState extends State<PaginaMapas> {
                           child: Container(
                             padding: const EdgeInsets.all(18),
                             decoration: BoxDecoration(
-                              color: const Color(0xE00A0E1C),
-                              borderRadius: BorderRadius.circular(22),
+                              color: const Color(0xE60E0F11),
+                              borderRadius: BorderRadius.circular(10),
                               border: Border.all(color: const Color(0x24FFFFFF)),
                             ),
                             child: Column(
@@ -167,7 +167,7 @@ class _PaginaMapasState extends State<PaginaMapas> {
                                         child: const Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Icon(Icons.navigation_rounded, size: 18, color: C.cian),
+                                            Icon(Icons.navigation_rounded, size: 18, color: C.acento),
                                             SizedBox(width: 8),
                                             Text('Waze'),
                                           ],
@@ -186,7 +186,7 @@ class _PaginaMapasState extends State<PaginaMapas> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             decoration: BoxDecoration(
-                              color: const Color(0xE00A0E1C),
+                              color: const Color(0xE60E0F11),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: const Color(0x24FFFFFF)),
                             ),
@@ -239,7 +239,7 @@ class _PaginaMapasState extends State<PaginaMapas> {
                             const Expanded(child: Etiqueta('Búsquedas recientes')),
                             TextButton(
                               onPressed: () => e.actualizar(() => e.recientesMapa = <String>[]),
-                              child: const Text('Borrar', style: TextStyle(color: C.cian)),
+                              child: const Text('Borrar', style: TextStyle(color: C.acento)),
                             ),
                           ],
                         ),
@@ -288,7 +288,7 @@ class _FilaLugar extends StatelessWidget {
       height: 76,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.only(left: 6, right: 4),
-      decoration: BoxDecoration(color: const Color(0x0DFFFFFF), borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: const Color(0x0DFFFFFF), borderRadius: BorderRadius.circular(10)),
       child: Row(
         children: [
           Expanded(
@@ -348,7 +348,7 @@ class _MapaDecorativo extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0A0F1E));
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E0F11));
     final esc = math.max(size.width / 824, size.height / 496);
     canvas.save();
     canvas.translate((size.width - 824 * esc) / 2, (size.height - 496 * esc) / 2);
@@ -363,20 +363,20 @@ class _MapaDecorativo extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 34
-        ..color = const Color(0xFF0E2A3A),
+        ..color = const Color(0xFF14202A),
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(640, 320, 150, 110), const Radius.circular(14)),
-      Paint()..color = const Color(0xFF0F2A22),
+      Paint()..color = const Color(0xFF15201A),
     );
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(40, 96, 150, 70), const Radius.circular(12)),
-      Paint()..color = const Color(0xFF111A2E),
+      Paint()..color = const Color(0xFF16181C),
     );
 
     final calle = Paint()
       ..style = PaintingStyle.stroke
-      ..color = const Color(0xFF1A2238);
+      ..color = const Color(0xFF23262B);
     for (final (y, ancho) in const [(70.0, 10.0), (180.0, 14.0), (300.0, 10.0), (420.0, 14.0)]) {
       calle.strokeWidth = ancho;
       canvas.drawLine(Offset(0, y), Offset(824, y - 30), calle);
@@ -400,7 +400,7 @@ class _MapaDecorativo extends CustomPainter {
         ..strokeWidth = 20
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0x2E22D3EE),
+        ..color = const Color(0x2EFFB020),
     );
     canvas.drawPath(
       ruta,
@@ -412,11 +412,11 @@ class _MapaDecorativo extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.bottomLeft,
           end: Alignment.topRight,
-          colors: [C.cian, acento],
+          colors: [C.acento, acento],
         ).createShader(const Rect.fromLTRB(140, 96, 566, 440)),
     );
-    canvas.drawCircle(const Offset(140, 440), 20, Paint()..color = const Color(0x4022D3EE));
-    canvas.drawCircle(const Offset(140, 440), 9, Paint()..color = C.cian);
+    canvas.drawCircle(const Offset(140, 440), 20, Paint()..color = const Color(0x40FFB020));
+    canvas.drawCircle(const Offset(140, 440), 9, Paint()..color = C.acento);
     canvas.drawCircle(
       const Offset(140, 440),
       9,
@@ -432,7 +432,7 @@ class _MapaDecorativo extends CustomPainter {
       ..cubicTo(590, 66, 574, 80, 566, 92)
       ..close();
     canvas.drawPath(pin, Paint()..color = C.ambar);
-    canvas.drawCircle(const Offset(566, 50), 8, Paint()..color = const Color(0xFF0A0F1E));
+    canvas.drawCircle(const Offset(566, 50), 8, Paint()..color = const Color(0xFF0E0F11));
     canvas.restore();
   }
 

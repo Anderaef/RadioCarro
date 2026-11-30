@@ -197,14 +197,11 @@ class _PaginaTelefonoState extends State<PaginaTelefono> {
                           color: Colors.transparent,
                           child: Ink(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(18),
-                              gradient: const LinearGradient(colors: [Color(0xFF4ADE80), Color(0xFF16A34A)]),
-                              boxShadow: const [
-                                BoxShadow(color: Color(0x6622C55E), blurRadius: 30, offset: Offset(0, 10)),
-                              ],
+                              borderRadius: BorderRadius.circular(10),
+                              color: const Color(0xFF4CC38A),
                             ),
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(10),
                               onTap: _llamar,
                               child: const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -241,8 +238,8 @@ class _PaginaTelefonoState extends State<PaginaTelefono> {
                           const Expanded(child: Etiqueta('Favoritos')),
                           TextButton.icon(
                             onPressed: () => _nuevoFavorito(),
-                            icon: const Icon(Icons.person_add_alt_1_rounded, color: C.cian),
-                            label: const Text('Agregar', style: TextStyle(color: C.cian, fontSize: 16)),
+                            icon: const Icon(Icons.person_add_alt_1_rounded, color: C.acento),
+                            label: const Text('Agregar', style: TextStyle(color: C.acento, fontSize: 16)),
                           ),
                         ],
                       ),
@@ -274,7 +271,7 @@ class _PaginaTelefonoState extends State<PaginaTelefono> {
                                 if (e.favoritos.isEmpty)
                                   BotonVidrio(
                                     alto: null,
-                                    radio: 18,
+                                    radio: 10,
                                     onTap: () => _nuevoFavorito(),
                                     child: const Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -313,7 +310,7 @@ class _PaginaTelefonoState extends State<PaginaTelefono> {
                                     onTap: () => llamar(context, n),
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.call_made_rounded, color: Color(0xFF4ADE80)),
+                                        const Icon(Icons.call_made_rounded, color: Color(0xFF4CC38A)),
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: Text(
@@ -325,7 +322,7 @@ class _PaginaTelefonoState extends State<PaginaTelefono> {
                                         ),
                                         if (nombre != n) Text(n, style: const TextStyle(fontSize: 14, color: C.suave)),
                                         const SizedBox(width: 10),
-                                        const Icon(Icons.call_rounded, color: C.cian),
+                                        const Icon(Icons.call_rounded, color: C.acento),
                                       ],
                                     ),
                                   );
@@ -353,7 +350,7 @@ class _PaginaTelefonoState extends State<PaginaTelefono> {
                           const SizedBox(width: 10),
                           BotonVidrio(
                             alto: 58,
-                            radio: 18,
+                            radio: 10,
                             padding: const EdgeInsets.symmetric(horizontal: 18),
                             onTap: () => elegirApp(context, 'telefono'),
                             child: const Text('Elegir app'),
@@ -372,7 +369,7 @@ class _PaginaTelefonoState extends State<PaginaTelefono> {
   }
 }
 
-const List<List<Color>> _coloresFavorito = [G.verde2, G.violeta, G.azul, G.ambar, G.rosa, G.cian];
+const List<List<Color>> _coloresFavorito = [G.verde2, G.violeta, G.azul, G.ambar, G.rosa, G.azul];
 
 class _Favorito extends StatelessWidget {
   const _Favorito({required this.contacto, required this.colores, required this.onTap, this.onQuitar});
@@ -389,11 +386,11 @@ class _Favorito extends StatelessWidget {
       child: Ink(
         decoration: BoxDecoration(
           color: const Color(0x0FFFFFFF),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: C.borde),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           onLongPress: onQuitar,
           child: Padding(
@@ -406,9 +403,10 @@ class _Favorito extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colores),
+                    color: colores.first.withOpacity(0.15),
+                    border: Border.all(color: colores.first, width: 1.5),
                   ),
-                  child: Text(inicial, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                  child: Text(inicial, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: colores.first)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -458,7 +456,7 @@ class _Tecla extends StatelessWidget {
   Widget build(BuildContext context) {
     return BotonVidrio(
       alto: null,
-      radio: 18,
+      radio: 10,
       padding: EdgeInsets.zero,
       onTap: onTap,
       child: Column(

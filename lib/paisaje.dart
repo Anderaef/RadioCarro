@@ -32,54 +32,55 @@ class _Paleta {
   final double nubes;
 }
 
+// Colores apagados, como un paisaje visto a través del parabrisas de noche.
 const Map<Momento, _Paleta> _paletas = {
   Momento.noche: _Paleta(
-    cielo1: Color(0xFF070B1E),
-    cielo2: Color(0xFF1B2350),
-    monte1: Color(0xFF26305A),
-    monte2: Color(0xFF1A2244),
-    monte3: Color(0xFF0E1430),
-    suelo: Color(0xFF0A0E1F),
-    estrellas: 1,
+    cielo1: Color(0xFF06070A),
+    cielo2: Color(0xFF161A22),
+    monte1: Color(0xFF1F232B),
+    monte2: Color(0xFF181B21),
+    monte3: Color(0xFF111317),
+    suelo: Color(0xFF0C0D0F),
+    estrellas: 0.8,
     sol: false,
     astro: Offset(1010, 70),
-    nubes: 0.22,
+    nubes: 0.08,
   ),
   Momento.amanecer: _Paleta(
-    cielo1: Color(0xFF27306B),
-    cielo2: Color(0xFFF4A07A),
-    monte1: Color(0xFF6A5585),
-    monte2: Color(0xFF46386A),
-    monte3: Color(0xFF2A2148),
-    suelo: Color(0xFF1C1733),
-    estrellas: 0.25,
+    cielo1: Color(0xFF1C1F27),
+    cielo2: Color(0xFF8C6A4C),
+    monte1: Color(0xFF3B3531),
+    monte2: Color(0xFF2B2724),
+    monte3: Color(0xFF1D1B1A),
+    suelo: Color(0xFF141312),
+    estrellas: 0.2,
     sol: true,
     astro: Offset(330, 230),
-    nubes: 0.6,
+    nubes: 0.25,
   ),
   Momento.dia: _Paleta(
-    cielo1: Color(0xFF2C74D1),
-    cielo2: Color(0xFFA7DBF7),
-    monte1: Color(0xFF5C9E78),
-    monte2: Color(0xFF3B7C5B),
-    monte3: Color(0xFF235740),
-    suelo: Color(0xFF183D2D),
+    cielo1: Color(0xFF3B5368),
+    cielo2: Color(0xFF8DA1AE),
+    monte1: Color(0xFF4C584F),
+    monte2: Color(0xFF39443C),
+    monte3: Color(0xFF29312B),
+    suelo: Color(0xFF1B201D),
     estrellas: 0,
     sol: true,
     astro: Offset(930, 80),
-    nubes: 0.95,
+    nubes: 0.45,
   ),
   Momento.atardecer: _Paleta(
-    cielo1: Color(0xFF3A2A70),
-    cielo2: Color(0xFFFF8E5E),
-    monte1: Color(0xFF74406F),
-    monte2: Color(0xFF512D5B),
-    monte3: Color(0xFF2E1B3D),
-    suelo: Color(0xFF1F1430),
+    cielo1: Color(0xFF201C22),
+    cielo2: Color(0xFF9A5C38),
+    monte1: Color(0xFF3D2E29),
+    monte2: Color(0xFF2D2320),
+    monte3: Color(0xFF1E1816),
+    suelo: Color(0xFF151110),
     estrellas: 0.1,
     sol: true,
     astro: Offset(1050, 210),
-    nubes: 0.75,
+    nubes: 0.3,
   ),
 };
 
@@ -113,7 +114,7 @@ void _ajustar(Canvas canvas, Size size) {
 
 final List<Offset> _posEstrellas = () {
   final r = math.Random(7);
-  return List<Offset>.generate(70, (_) => Offset(10 + r.nextDouble() * 1220, 8 + r.nextDouble() * 170));
+  return List<Offset>.generate(36, (_) => Offset(10 + r.nextDouble() * 1220, 8 + r.nextDouble() * 170));
 }();
 
 class _Cielo extends CustomPainter {
@@ -145,14 +146,14 @@ class _Cielo extends CustomPainter {
       halo.width / 2,
       Paint()
         ..shader = RadialGradient(colors: [
-          const Color(0xFFFFF4C2).withOpacity(p.sol ? 0.85 : 0.4),
-          const Color(0x00FFF4C2),
+          const Color(0xFFFFD58A).withOpacity(p.sol ? 0.45 : 0.18),
+          const Color(0x00FFD58A),
         ]).createShader(halo),
     );
     if (p.sol) {
-      canvas.drawCircle(p.astro, 30, Paint()..color = const Color(0xFFFFD66E));
+      canvas.drawCircle(p.astro, 30, Paint()..color = const Color(0xFFFFC04D));
     } else {
-      canvas.drawCircle(p.astro, 24, Paint()..color = const Color(0xFFF3F1D2));
+      canvas.drawCircle(p.astro, 24, Paint()..color = const Color(0xFFE8E3D3));
       canvas.drawCircle(p.astro.translate(9, -6), 21, Paint()..color = p.cielo1);
     }
     canvas.restore();

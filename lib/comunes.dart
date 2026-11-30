@@ -148,7 +148,7 @@ InputDecoration campo(String etiqueta, {IconData? icono}) {
     fillColor: const Color(0x14FFFFFF),
     border: borde(const Color(0x29FFFFFF), 1),
     enabledBorder: borde(const Color(0x29FFFFFF), 1),
-    focusedBorder: borde(C.cian, 2),
+    focusedBorder: borde(C.acento, 2),
   );
 }
 
@@ -177,7 +177,7 @@ class BotonPrimario extends StatelessWidget {
     required this.onTap,
     this.alto = 56,
     this.ancho,
-    this.radio = 18,
+    this.radio = 10,
     this.padding = const EdgeInsets.symmetric(horizontal: 22),
   });
 
@@ -201,12 +201,7 @@ class BotonPrimario extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radio),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [C.cian, acento],
-              ),
-              boxShadow: [BoxShadow(color: acento.withOpacity(0.4), blurRadius: 28, offset: const Offset(0, 10))],
+              color: acento,
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(radio),
@@ -214,7 +209,7 @@ class BotonPrimario extends StatelessWidget {
               child: Padding(
                 padding: padding,
                 child: DefaultTextStyle.merge(
-                  style: const TextStyle(color: C.fondo, fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: C.fondo, fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0.3),
                   child: IconTheme.merge(
                     data: const IconThemeData(color: C.fondo, size: 22),
                     child: Center(child: child),
@@ -251,11 +246,7 @@ class BotonRedondo extends StatelessWidget {
   Widget build(BuildContext context) {
     final acento = EstadoScope.of(context).colorAcento;
     final decoracion = primario
-        ? BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.cian, acento]),
-            boxShadow: [BoxShadow(color: acento.withOpacity(0.45), blurRadius: 30, offset: const Offset(0, 10))],
-          )
+        ? BoxDecoration(shape: BoxShape.circle, color: acento)
         : BoxDecoration(
             shape: BoxShape.circle,
             color: oscuro ? const Color(0x80000000) : C.boton,
@@ -379,13 +370,12 @@ class ChipOpcion extends StatelessWidget {
           color: Colors.transparent,
           child: Ink(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: activo ? LinearGradient(colors: [C.cian, acento]) : null,
-              color: activo ? null : const Color(0x0FFFFFFF),
-              border: Border.all(color: const Color(0x1AFFFFFF)),
+              borderRadius: BorderRadius.circular(8),
+              color: activo ? acento : C.boton,
+              border: Border.all(color: activo ? acento : C.borde),
             ),
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               onTap: onTap,
               child: Center(
                 child: Text(
@@ -417,8 +407,8 @@ class _Pastilla extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0x14FFFFFF),
-        borderRadius: BorderRadius.circular(22),
+        color: C.vidrio,
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: C.borde),
       ),
       child: Row(
@@ -453,7 +443,7 @@ class Encabezado extends StatelessWidget {
                   titulo,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600, letterSpacing: -0.5, height: 1.1),
+                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: 0.2, height: 1.1),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -468,11 +458,11 @@ class Encabezado extends StatelessWidget {
           if (mostrarHora) ...[
             _Pastilla(
               icono: Icons.schedule_rounded,
-              colorIcono: const Color(0xFF8B7CFF),
+              colorIcono: C.acento,
               child: ConReloj(
                 builder: (_, ahora) => Text(
                   horaTexto(ahora, e.formato24),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600, fontFamily: fuenteNumeros),
                 ),
               ),
             ),
@@ -480,7 +470,7 @@ class Encabezado extends StatelessWidget {
           ],
           _Pastilla(
             icono: clima?.icono ?? Icons.cloud_rounded,
-            colorIcono: C.cian,
+            colorIcono: C.claro,
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(
@@ -517,7 +507,7 @@ const List<ItemDock> itemsDock = [
   ItemDock(Icons.music_note_rounded, 'Música', G.rosa),
   ItemDock(Icons.smart_display_rounded, 'Videos', G.rojo),
   ItemDock(Icons.phone_rounded, 'Teléfono', G.verde2),
-  ItemDock(Icons.apps_rounded, 'Apps', G.cian),
+  ItemDock(Icons.apps_rounded, 'Apps', G.azul),
   ItemDock(Icons.tune_rounded, 'Ajustes', G.gris),
 ];
 
@@ -529,12 +519,14 @@ class Dock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Vidrio(
-      radio: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      radio: 12,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
       child: Row(
         children: [
-          for (var i = 0; i < itemsDock.length; i++)
+          for (var i = 0; i < itemsDock.length; i++) ...[
+            if (i > 0) Container(width: 1, height: 44, color: C.linea),
             Expanded(child: _BotonDock(item: itemsDock[i], activo: i == actual, onTap: () => alTocar(i))),
+          ],
         ],
       ),
     );
@@ -554,31 +546,33 @@ class _BotonDock extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(8),
           onTap: onTap,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              color: activo ? const Color(0x1AFFFFFF) : Colors.transparent,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Mosaico(icono: item.icono, colores: item.colores, tam: 48, brillo: activo),
-                const SizedBox(height: 5),
-                Text(
-                  item.texto,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: activo ? FontWeight.w600 : FontWeight.w500,
-                    color: activo ? Colors.white : const Color(0xFFAEB6C4),
-                  ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(item.icono, size: 34, color: activo ? C.acento : C.claro),
+              const SizedBox(height: 6),
+              Text(
+                item.texto.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: activo ? C.acento : C.suave,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 6),
+              // rayita ámbar debajo de la página activa
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: activo ? 36 : 0,
+                height: 3,
+                color: C.acento,
+              ),
+            ],
           ),
         ),
       ),

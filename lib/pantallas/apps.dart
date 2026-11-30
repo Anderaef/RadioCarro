@@ -22,7 +22,7 @@ class _PaginaAppsState extends State<PaginaApps> {
     final lista = e.apps.where((a) => a.nombre.toLowerCase().contains(q)).toList();
     Widget contenido;
     if (e.cargandoApps && e.apps.isEmpty) {
-      contenido = const Center(child: CircularProgressIndicator(color: C.cian));
+      contenido = const Center(child: CircularProgressIndicator(color: C.acento));
     } else if (lista.isEmpty) {
       contenido = Center(
         child: Text(
@@ -110,7 +110,7 @@ class _BotonApp extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
         onTap: () => abrirPaquete(context, app.paquete, app.nombre),
         onLongPress: () {
           final e = EstadoScope.leer(context);

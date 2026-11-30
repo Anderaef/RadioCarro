@@ -48,7 +48,7 @@ class PaginaAvisos extends StatelessWidget {
                       ),
                       _FilaAviso(
                         icono: Icons.wb_sunny_rounded,
-                        colores: G.cian,
+                        colores: G.azul,
                         titulo: 'Clima del día',
                         detalle: 'Dice la temperatura de ${e.ciudad}',
                         valor: e.avisoClima,
@@ -153,13 +153,13 @@ class _FilaAviso extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(10),
         onTap: () => alCambiar(!valor),
         child: Container(
           height: 76,
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.only(left: 14, right: 10),
-          decoration: BoxDecoration(color: const Color(0x0DFFFFFF), borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: const Color(0x0DFFFFFF), borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
               Mosaico(icono: icono, colores: colores, tam: 46),
@@ -232,10 +232,10 @@ class _TusRecordatorios extends StatelessWidget {
                   },
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_month_rounded, color: C.cian),
+                      const Icon(Icons.calendar_month_rounded, color: C.acento),
                       const SizedBox(width: 12),
                       Expanded(child: Text(fechaLarga(fecha), style: const TextStyle(fontSize: 17))),
-                      const Text('Cambiar', style: TextStyle(color: C.cian)),
+                      const Text('Cambiar', style: TextStyle(color: C.acento)),
                     ],
                   ),
                 ),
@@ -309,7 +309,7 @@ class _TusRecordatorios extends StatelessWidget {
                       return Container(
                         height: 72,
                         padding: const EdgeInsets.only(left: 12, right: 4),
-                        decoration: BoxDecoration(color: const Color(0x0DFFFFFF), borderRadius: BorderRadius.circular(16)),
+                        decoration: BoxDecoration(color: const Color(0x0DFFFFFF), borderRadius: BorderRadius.circular(10)),
                         child: Row(
                           children: [
                             const Mosaico(icono: Icons.notifications_active_rounded, colores: G.violeta, tam: 42),

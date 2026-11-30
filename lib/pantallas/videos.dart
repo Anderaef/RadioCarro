@@ -216,7 +216,7 @@ class _PaginaVideosState extends State<PaginaVideos> {
 
   Widget _reproductor(AppState e) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(10),
       child: ColoredBox(
         color: Colors.black,
         child: ValueListenableBuilder<VideoPlayerController?>(
@@ -243,7 +243,7 @@ class _PaginaVideosState extends State<PaginaVideos> {
                     if (v.isInitialized)
                       Center(child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c)))
                     else
-                      const Center(child: CircularProgressIndicator(color: C.cian)),
+                      const Center(child: CircularProgressIndicator(color: C.acento)),
                     Positioned.fill(
                       child: GestureDetector(
                         behavior: HitTestBehavior.translucent,
@@ -285,7 +285,7 @@ class _PaginaVideosState extends State<PaginaVideos> {
                               allowScrubbing: true,
                               padding: const EdgeInsets.symmetric(vertical: 10),
                               colors: const VideoProgressColors(
-                                playedColor: C.cian,
+                                playedColor: C.acento,
                                 bufferedColor: Color(0x55FFFFFF),
                                 backgroundColor: Color(0x33FFFFFF),
                               ),
@@ -370,7 +370,7 @@ class _PaginaVideosState extends State<PaginaVideos> {
                           const SizedBox(width: 12),
                           BotonPrimario(
                             alto: 52,
-                            radio: 16,
+                            radio: 10,
                             padding: const EdgeInsets.symmetric(horizontal: 18),
                             onTap: _pantallaCompleta,
                             child: const Row(
@@ -457,7 +457,7 @@ class _PaginaVideosState extends State<PaginaVideos> {
                           Expanded(
                             child: _BotonAppVideo(
                               icono: Icons.apps_rounded,
-                              colores: G.cian,
+                              colores: G.azul,
                               texto: 'Más apps',
                               onTap: () => widget.irA(6),
                             ),
@@ -489,12 +489,12 @@ class _FilaVideo extends StatelessWidget {
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
-          color: activo ? const Color(0x2E8B7CFF) : const Color(0x0DFFFFFF),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: activo ? const Color(0x998B7CFF) : const Color(0x14FFFFFF)),
+          color: activo ? const Color(0x24FFB020) : C.boton,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: activo ? C.acento : C.borde),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(8),
           onTap: onTap,
           child: SizedBox(
             height: 56,
@@ -505,10 +505,11 @@ class _FilaVideo extends StatelessWidget {
                   width: 64,
                   height: 36,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    gradient: const LinearGradient(colors: [Color(0xFF24124A), Color(0xFF05070A)]),
+                    borderRadius: BorderRadius.circular(6),
+                    color: const Color(0xFF0B0C0E),
+                    border: Border.all(color: C.borde),
                   ),
-                  child: const Icon(Icons.play_arrow_rounded, size: 20, color: Colors.white),
+                  child: Icon(Icons.play_arrow_rounded, size: 20, color: activo ? C.acento : C.claro),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -585,13 +586,13 @@ class _Alternar extends StatelessWidget {
               child: Ink(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: activo ? const Color(0x3322D3EE) : const Color(0x80000000),
-                  border: Border.all(color: activo ? C.cian : const Color(0x40FFFFFF), width: activo ? 2 : 1),
+                  color: activo ? const Color(0x33FFB020) : const Color(0x80000000),
+                  border: Border.all(color: activo ? C.acento : const Color(0x40FFFFFF), width: activo ? 2 : 1),
                 ),
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => valor.value = !activo,
-                  child: Icon(icono, size: tam * 0.45, color: activo ? C.cian : Colors.white),
+                  child: Icon(icono, size: tam * 0.45, color: activo ? C.acento : Colors.white),
                 ),
               ),
             ),
@@ -677,7 +678,7 @@ class _PantallaCompletaVideoState extends State<PantallaCompletaVideo> {
                     Center(
                       child: v.isInitialized
                           ? AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c))
-                          : const CircularProgressIndicator(color: C.cian),
+                          : const CircularProgressIndicator(color: C.acento),
                     ),
                     IgnorePointer(
                       ignoring: !_controles,
@@ -765,7 +766,7 @@ class _PantallaCompletaVideoState extends State<PantallaCompletaVideo> {
                       allowScrubbing: true,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       colors: const VideoProgressColors(
-                        playedColor: C.cian,
+                        playedColor: C.acento,
                         bufferedColor: Color(0x55FFFFFF),
                         backgroundColor: Color(0x33FFFFFF),
                       ),

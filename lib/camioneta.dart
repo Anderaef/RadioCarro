@@ -77,7 +77,7 @@ class _Pintor extends CustomPainter {
       final r = Rect.fromCenter(center: const Offset(280, 174), width: 600, height: 48);
       canvas.drawOval(
         r,
-        Paint()..shader = const RadialGradient(colors: [Color(0x8C22D3EE), Color(0x0022D3EE)]).createShader(r),
+        Paint()..shader = const RadialGradient(colors: [Color(0xB3000000), Color(0x00000000)]).createShader(r),
       );
     }
     canvas.drawOval(

@@ -3,34 +3,37 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Colores base de la app.
+/// Colores base: estilo tablero de carro (negro mate, ámbar y blanco cálido).
 class C {
-  static const fondo = Color(0xFF070A14);
-  static const texto = Color(0xFFF4F6FB);
-  static const suave = Color(0xFFA9B1C6);
-  static const tenue = Color(0xFF8C94A8);
-  static const claro = Color(0xFFC9D0DC);
-  static const cian = Color(0xFF22D3EE);
-  static const ambar = Color(0xFFFFB547);
-  static const vidrio = Color(0x0FFFFFFF);
-  static const borde = Color(0x1FFFFFFF);
-  static const boton = Color(0x14FFFFFF);
-  static const panel = Color(0xFF111526);
+  static const fondo = Color(0xFF0B0C0E);
+  static const texto = Color(0xFFF2EFE8);
+  static const suave = Color(0xFF9A9DA3);
+  static const tenue = Color(0xFF6E7178);
+  static const claro = Color(0xFFC8C8C6);
+  static const acento = Color(0xFFFFB020); // ámbar de tablero
+  static const ambar = Color(0xFFFFC15A);
+  static const vidrio = Color(0xFF15171A); // relleno de los paneles
+  static const borde = Color(0xFF2A2D33);
+  static const boton = Color(0xFF1D1F23);
+  static const panel = Color(0xFF15171A);
+  static const linea = Color(0xFF24272C);
 }
 
-/// Degradados de los íconos de cada sección.
+/// Color del ícono de cada sección (sobre un cuadro oscuro, sin degradados).
 class G {
-  static const violeta = [Color(0xFF8B7CFF), Color(0xFF4F46E5)];
-  static const verde = [Color(0xFF10B981), Color(0xFF047857)];
-  static const naranja = [Color(0xFFF97316), Color(0xFFC2410C)];
-  static const rosa = [Color(0xFFEC4899), Color(0xFFBE185D)];
-  static const rojo = [Color(0xFFEF4444), Color(0xFFB91C1C)];
-  static const verde2 = [Color(0xFF22C55E), Color(0xFF15803D)];
-  static const cian = [Color(0xFF06B6D4), Color(0xFF0E7490)];
-  static const gris = [Color(0xFF64748B), Color(0xFF334155)];
-  static const ambar = [Color(0xFFFFB547), Color(0xFFF97316)];
-  static const azul = [Color(0xFF3B82F6), Color(0xFF1D4ED8)];
+  static const ambar = [Color(0xFFFFB020), Color(0xFFFFB020)];
+  static const naranja = ambar;
+  static const rosa = ambar;
+  static const violeta = [Color(0xFFE9E6DF), Color(0xFFE9E6DF)];
+  static const verde = [Color(0xFF4CC38A), Color(0xFF4CC38A)];
+  static const verde2 = verde;
+  static const rojo = [Color(0xFFFF5A4E), Color(0xFFFF5A4E)];
+  static const azul = [Color(0xFF5AA9FF), Color(0xFF5AA9FF)];
+  static const gris = [Color(0xFFA0A4AB), Color(0xFFA0A4AB)];
 }
+
+/// Fuente angosta para los números grandes (reloj, temperatura), como en un tablero.
+const String fuenteNumeros = 'sans-serif-condensed';
 
 const List<String> diasSemana = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 const List<String> diasCortos = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
@@ -81,44 +84,29 @@ String tiempo(Duration d) {
 
 String nombreArchivo(String ruta) => ruta.split(RegExp(r'[\\/]')).last;
 
-/// Fondo oscuro con los brillos morado y celeste.
+/// Fondo negro mate, apenas más claro arriba.
 class Fondo extends StatelessWidget {
   const Fondo({super.key, required this.child});
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        const ColoredBox(color: C.fondo),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(-0.76, -0.84),
-              radius: 1.1,
-              colors: [Color(0x617C5CFF), Color(0x007C5CFF)],
-            ),
-          ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF131417), C.fondo],
         ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(0.84, 0.9),
-              radius: 1.0,
-              colors: [Color(0x3D22D3EE), Color(0x0022D3EE)],
-            ),
-          ),
-        ),
-        child,
-      ],
+      ),
+      child: child,
     );
   }
 }
 
-/// Tarjeta tipo vidrio.
+/// Panel sólido con borde fino.
 class Vidrio extends StatelessWidget {
-  const Vidrio({super.key, required this.child, this.padding = const EdgeInsets.all(22), this.radio = 28});
+  const Vidrio({super.key, required this.child, this.padding = const EdgeInsets.all(22), this.radio = 14});
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radio;
@@ -137,27 +125,38 @@ class Vidrio extends StatelessWidget {
   }
 }
 
-/// Texto pequeño en mayúsculas para los títulos de las tarjetas.
+/// Título pequeño en mayúsculas con una rayita ámbar, como los rótulos de un tablero.
 class Etiqueta extends StatelessWidget {
   const Etiqueta(this.texto, {super.key});
   final String texto;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      texto.toUpperCase(),
-      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.6, color: C.suave),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 3, height: 13, color: C.acento),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            texto.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.8, color: C.suave),
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// Ícono dentro de un cuadrito de color, como los de un celular.
+/// Ícono en un cuadro oscuro con el color de su sección.
 class Mosaico extends StatelessWidget {
   const Mosaico({super.key, required this.icono, required this.colores, this.tam = 46, this.brillo = false});
   final IconData icono;
   final List<Color> colores;
   final double tam;
-  final bool brillo;
+  final bool brillo; // resaltado (por ejemplo, la página activa)
 
   @override
   Widget build(BuildContext context) {
@@ -165,16 +164,16 @@ class Mosaico extends StatelessWidget {
       width: tam,
       height: tam,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(tam * 0.32),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colores),
-        boxShadow: brillo ? [BoxShadow(color: colores.first.withOpacity(0.7), blurRadius: tam * 0.5)] : null,
+        color: brillo ? colores.first.withOpacity(0.16) : const Color(0xFF1C1E22),
+        borderRadius: BorderRadius.circular(tam * 0.22),
+        border: Border.all(color: brillo ? colores.first.withOpacity(0.7) : const Color(0xFF2E3137)),
       ),
-      child: Icon(icono, color: Colors.white, size: tam * 0.52),
+      child: Icon(icono, color: colores.first, size: tam * 0.5),
     );
   }
 }
 
-/// Botón con fondo de vidrio.
+/// Botón oscuro con borde fino.
 class BotonVidrio extends StatelessWidget {
   const BotonVidrio({
     super.key,
@@ -182,7 +181,7 @@ class BotonVidrio extends StatelessWidget {
     required this.onTap,
     this.alto = 52,
     this.ancho,
-    this.radio = 16,
+    this.radio = 10,
     this.padding = const EdgeInsets.symmetric(horizontal: 18),
     this.color = C.boton,
     this.borde = C.borde,
@@ -228,6 +227,76 @@ class BotonVidrio extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Regla de 24 horas con una marca en la hora actual (como la escala de un velocímetro).
+class RegletaHora extends StatelessWidget {
+  const RegletaHora({super.key, required this.ahora, this.ancho = 360});
+  final DateTime ahora;
+  final double ancho;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: ancho,
+        height: 40,
+        child: CustomPaint(painter: _PintorRegleta(ahora.hour + ahora.minute / 60)),
+      ),
+    );
+  }
+}
+
+class _PintorRegleta extends CustomPainter {
+  _PintorRegleta(this.hora);
+  final double hora;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ancho = size.width;
+    final base = 14.0;
+    final fina = Paint()
+      ..color = const Color(0x8CFFFFFF)
+      ..strokeWidth = 1;
+    final gruesa = Paint()
+      ..color = const Color(0xE6FFFFFF)
+      ..strokeWidth = 2;
+    for (var h = 0; h <= 24; h++) {
+      final x = ancho * h / 24;
+      final larga = h % 6 == 0;
+      canvas.drawLine(Offset(x, base - (larga ? 12 : 6)), Offset(x, base), larga ? gruesa : fina);
+    }
+    canvas.drawLine(Offset(0, base), Offset(ancho, base), fina);
+    // tramo recorrido del día
+    canvas.drawLine(
+      Offset(0, base),
+      Offset(ancho * hora / 24, base),
+      Paint()
+        ..color = C.acento
+        ..strokeWidth = 3,
+    );
+    final xm = ancho * hora / 24;
+    final marca = Path()
+      ..moveTo(xm, base + 2)
+      ..lineTo(xm - 6, base + 11)
+      ..lineTo(xm + 6, base + 11)
+      ..close();
+    canvas.drawPath(marca, Paint()..color = C.acento);
+    for (final h in const [0, 6, 12, 18, 24]) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '$h',
+          style: const TextStyle(fontSize: 10, color: Color(0xB3FFFFFF), fontFamily: fuenteNumeros),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final x = (ancho * h / 24 - tp.width / 2).clamp(0, ancho - tp.width).toDouble();
+      tp.paint(canvas, Offset(x, base + 13));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PintorRegleta old) => old.hora != hora;
 }
 
 /// Barras animadas tipo ecualizador.
@@ -343,7 +412,7 @@ class _PintorEcualizador extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [C.cian, Color(0xFF8B7CFF)],
+        colors: [Color(0xFFFFC85A), Color(0xFFE08A00)],
       ).createShader(Offset.zero & size);
     final t = paso.value;
     for (var i = 0; i < barras; i++) {

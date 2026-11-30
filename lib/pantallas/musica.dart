@@ -58,7 +58,7 @@ class _PaginaMusicaState extends State<PaginaMusica> {
     final m = e.musica;
     final sonando = m?.sonando ?? false;
     final portada = m?.portada;
-    final brillo = e.colorPortada ?? const Color(0xFFF472B6);
+    final brillo = e.colorPortada ?? C.acento;
     final porcentaje = _maximo <= 0 ? 0 : (_volumen / _maximo * 100).round();
 
     final String etiqueta;
@@ -84,22 +84,16 @@ class _PaginaMusicaState extends State<PaginaMusica> {
                 child: Vidrio(
                   padding: EdgeInsets.zero,
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(27),
+                    borderRadius: BorderRadius.circular(13),
                     child: Stack(
                       children: [
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 800),
-                              decoration: BoxDecoration(
-                                gradient: RadialGradient(
-                                  center: const Alignment(0, -0.2),
-                                  radius: 0.9,
-                                  colors: [brillo.withOpacity(0.5), brillo.withOpacity(0)],
-                                ),
-                              ),
-                            ),
-                          ),
+                        // Rayita arriba con el color de la portada
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 0,
+                          height: 4,
+                          child: AnimatedContainer(duration: const Duration(milliseconds: 600), color: brillo),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(28),
@@ -111,16 +105,9 @@ class _PaginaMusicaState extends State<PaginaMusica> {
                                     aspectRatio: 1,
                                     child: Container(
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [Color(0xFFF472B6), Color(0xFF8B7CFF), C.cian],
-                                          stops: [0, 0.6, 1],
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(color: brillo.withOpacity(0.45), blurRadius: 60, offset: const Offset(0, 24)),
-                                        ],
+                                        borderRadius: BorderRadius.circular(10),
+                                        color: const Color(0xFF1C1E22),
+                                        border: Border.all(color: C.borde),
                                       ),
                                       clipBehavior: Clip.antiAlias,
                                       child: portada != null
@@ -128,7 +115,7 @@ class _PaginaMusicaState extends State<PaginaMusica> {
                                           : const FittedBox(
                                               child: Padding(
                                                 padding: EdgeInsets.all(40),
-                                                child: Icon(Icons.music_note_rounded, color: Colors.white, size: 120),
+                                                child: Icon(Icons.music_note_rounded, color: C.acento, size: 120),
                                               ),
                                             ),
                                     ),
@@ -163,7 +150,7 @@ class _PaginaMusicaState extends State<PaginaMusica> {
                             m == null || m.titulo.isEmpty ? 'Tu música' : m.titulo,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w600, letterSpacing: -0.5),
+                            style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w700),
                           ),
                           Text(
                             m == null
@@ -279,7 +266,7 @@ class _AvisoPermiso extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0x24FFB547),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: const Color(0x80FFB547)),
       ),
       child: Row(

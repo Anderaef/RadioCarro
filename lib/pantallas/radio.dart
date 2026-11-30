@@ -29,19 +29,6 @@ class PaginaRadio extends StatelessWidget {
                   padding: const EdgeInsets.all(28),
                   child: Stack(
                     children: [
-                      const Positioned.fill(
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: RadialGradient(
-                                center: Alignment(0, -0.4),
-                                radius: 0.7,
-                                colors: [Color(0x59F97316), Color(0x00F97316)],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
                       Column(
                         children: [
                           Expanded(
@@ -50,7 +37,7 @@ class PaginaRadio extends StatelessWidget {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Mosaico(icono: Icons.radio_rounded, colores: G.naranja, tam: 104, brillo: true),
+                                    const Mosaico(icono: Icons.radio_rounded, colores: G.naranja, tam: 104, brillo: false),
                                     const SizedBox(height: 18),
                                     const Text('Radio FM', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w600)),
                                     const SizedBox(height: 8),
@@ -70,7 +57,7 @@ class PaginaRadio extends StatelessWidget {
                                       children: [
                                         BotonPrimario(
                                           alto: 62,
-                                          radio: 20,
+                                          radio: 10,
                                           padding: const EdgeInsets.symmetric(horizontal: 36),
                                           onTap: () => abrirVinculada(context, 'radio'),
                                           child: const Row(
@@ -84,7 +71,7 @@ class PaginaRadio extends StatelessWidget {
                                         ),
                                         BotonVidrio(
                                           alto: 62,
-                                          radio: 20,
+                                          radio: 10,
                                           padding: const EdgeInsets.symmetric(horizontal: 26),
                                           onTap: () => elegirApp(context, 'radio'),
                                           child: const Text('Elegir app'),
@@ -118,7 +105,7 @@ class PaginaRadio extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
                           color: const Color(0x0DFFFFFF),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Row(
                           children: [

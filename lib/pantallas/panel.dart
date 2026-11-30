@@ -8,7 +8,7 @@ import '../tema.dart';
 Future<void> mostrarPanelRapido(BuildContext context) {
   return showDialog<void>(
     context: context,
-    barrierColor: const Color(0x99040610),
+    barrierColor: const Color(0xB3000000),
     builder: (_) => const _PanelRapido(),
   );
 }
@@ -45,9 +45,12 @@ class _PanelRapidoState extends State<_PanelRapido> {
     final fin = e.finTemporizador;
     final minutosRestantes = fin == null ? 0 : fin.difference(DateTime.now()).inMinutes + 1;
     return Dialog(
-      backgroundColor: const Color(0xF0111526),
+      backgroundColor: C.panel,
       insetPadding: const EdgeInsets.symmetric(horizontal: 60, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: C.borde),
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 860),
         child: SingleChildScrollView(
@@ -82,7 +85,7 @@ class _PanelRapidoState extends State<_PanelRapido> {
               ),
               _Deslizador(
                 icono: e.silenciado ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                color: C.cian,
+                color: C.acento,
                 titulo: 'Volumen',
                 valor: _volumen,
                 min: 0,
@@ -240,21 +243,18 @@ class _BotonPanel extends StatelessWidget {
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: resaltado
-              ? const LinearGradient(colors: [Color(0x738B7CFF), Color(0x594F46E5)])
-              : null,
-          color: resaltado ? null : const Color(0x12FFFFFF),
-          border: Border.all(color: const Color(0x24FFFFFF)),
+          borderRadius: BorderRadius.circular(10),
+          color: resaltado ? C.acento : C.boton,
+          border: Border.all(color: resaltado ? C.acento : C.borde),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Icon(icono, color: Colors.white, size: 30),
+                Icon(icono, color: resaltado ? C.fondo : C.acento, size: 30),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -265,13 +265,13 @@ class _BotonPanel extends StatelessWidget {
                         titulo,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: resaltado ? C.fondo : C.texto),
                       ),
                       Text(
                         detalle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, color: C.claro),
+                        style: TextStyle(fontSize: 13, color: resaltado ? const Color(0xCC0B0C0E) : C.suave),
                       ),
                     ],
                   ),

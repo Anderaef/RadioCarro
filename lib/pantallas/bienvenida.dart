@@ -47,7 +47,8 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> with SingleTick
       if (!mounted) return;
       unawaited(Voz.hablar(e.textoBienvenida()));
     });
-    _cierre = Timer(const Duration(seconds: 9), _terminar);
+    // Al terminar la animación pasa solo al inicio (la voz sigue hablando allá).
+    _cierre = Timer(const Duration(milliseconds: 4500), _terminar);
   }
 
   void _terminar() {
@@ -72,8 +73,8 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> with SingleTick
     final clima = e.clima;
     final avisos = <(IconData, String, Color)>[
       if (e.avisoCinturon) (Icons.airline_seat_recline_normal_rounded, 'Ponte el cinturón', C.ambar),
-      if (clima != null) (clima.icono, '${clima.temperatura.round()}° · ${clima.descripcion} en ${e.ciudad}', C.cian),
-      for (final r in e.recordatoriosDeHoy()) (Icons.notifications_active_rounded, r, const Color(0xFFC4BBFF)),
+      if (clima != null) (clima.icono, '${clima.temperatura.round()}° · ${clima.descripcion} en ${e.ciudad}', C.claro),
+      for (final r in e.recordatoriosDeHoy()) (Icons.notifications_active_rounded, r, C.texto),
     ];
 
     final entrada = _entrada;
@@ -85,20 +86,6 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> with SingleTick
       onTap: _terminar,
       child: Stack(
         children: [
-          // Brillo morado de fondo
-          const Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0, -0.6),
-                    radius: 0.9,
-                    colors: [Color(0x807C5CFF), Color(0x007C5CFF)],
-                  ),
-                ),
-              ),
-            ),
-          ),
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -153,11 +140,12 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> with SingleTick
                           Text(
                             '${AppState.saludo()}, ${e.nombre}',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 58, fontWeight: FontWeight.w600, letterSpacing: -1.5),
+                            style: const TextStyle(fontSize: 58, fontWeight: FontWeight.w700, letterSpacing: -0.5),
                           ),
+                          const SizedBox(height: 6),
                           Text(
-                            fechaLarga(DateTime.now()),
-                            style: const TextStyle(fontSize: 22, color: C.claro),
+                            fechaLarga(DateTime.now()).toUpperCase(),
+                            style: const TextStyle(fontSize: 18, letterSpacing: 2.4, fontWeight: FontWeight.w600, color: C.acento),
                           ),
                         ],
                       ),
@@ -172,25 +160,6 @@ class _PantallaBienvenidaState extends State<PantallaBienvenida> with SingleTick
                       alignment: WrapAlignment.center,
                       children: [
                         for (final a in avisos) _Aviso(icono: a.$1, texto: a.$2, color: a.$3),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 22),
-                  FadeTransition(
-                    opacity: chips,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        BotonPrimario(
-                          alto: 60,
-                          padding: const EdgeInsets.symmetric(horizontal: 40),
-                          onTap: _terminar,
-                          child: const Text('Ir al inicio', style: TextStyle(fontSize: 19)),
-                        ),
-                        const SizedBox(width: 18),
-                        const Icon(Icons.volume_up_rounded, color: C.suave, size: 20),
-                        const SizedBox(width: 8),
-                        const Text('Se cierra sola en unos segundos', style: TextStyle(fontSize: 15, color: C.suave)),
                       ],
                     ),
                   ),
@@ -265,9 +234,9 @@ class _Aviso extends StatelessWidget {
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: color.withOpacity(0.5)),
+        color: C.vidrio,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.55)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

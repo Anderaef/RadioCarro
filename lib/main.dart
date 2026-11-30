@@ -54,16 +54,16 @@ class MiRadio extends StatelessWidget {
         theme: base.copyWith(
           scaffoldBackgroundColor: C.fondo,
           colorScheme: const ColorScheme.dark(
-            primary: C.cian,
+            primary: C.acento,
             onPrimary: C.fondo,
-            secondary: Color(0xFF8B7CFF),
+            secondary: C.acento,
             surface: C.panel,
           ),
           textTheme: base.textTheme.apply(bodyColor: C.texto, displayColor: C.texto),
           snackBarTheme: const SnackBarThemeData(
-            backgroundColor: Color(0xFF1B2036),
+            backgroundColor: Color(0xFF1D1F23),
             contentTextStyle: TextStyle(color: C.texto, fontSize: 17),
-            actionTextColor: C.cian,
+            actionTextColor: C.acento,
           ),
         ),
         // La pantalla apagada queda encima de todo, incluso del video en pantalla completa.
@@ -307,13 +307,17 @@ class _RaizState extends State<Raiz> {
       child: Scaffold(
         body: Fondo(
           child: SafeArea(
-            child: _bienvenida
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 500),
+              child: _bienvenida
                 ? PantallaBienvenida(
+                    key: const ValueKey('bienvenida'),
                     alTerminar: () {
                       if (mounted) setState(() => _bienvenida = false);
                     },
                   )
                 : Padding(
+                    key: const ValueKey('inicio'),
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     child: Column(
                       children: [
@@ -333,6 +337,7 @@ class _RaizState extends State<Raiz> {
                       ],
                     ),
                   ),
+            ),
           ),
         ),
       ),

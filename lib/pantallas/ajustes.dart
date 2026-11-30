@@ -61,7 +61,7 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
         Container(
           height: 110,
           padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: const Color(0x4D000000), borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: const Color(0xFF0B0C0E), borderRadius: BorderRadius.circular(8), border: Border.all(color: C.borde)),
           child: Center(
             child: VistaCamioneta(luces: false, color: e.colorCamioneta, foto: e.fotoCamioneta, brilloPiso: false),
           ),
@@ -133,7 +133,7 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
           children: [
             for (var i = 0; i < AppState.acentos.length; i++)
               _Muestra(
-                colores: [C.cian, AppState.acentos[i]],
+                colores: [AppState.acentos[i], AppState.acentos[i]],
                 activo: e.acento == i,
                 tam: 48,
                 etiqueta: 'Color ${AppState.nombresAcento[i].toLowerCase()}',
@@ -181,25 +181,6 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
           ],
         ),
         const SizedBox(height: 14),
-        const Text('Paisaje del inicio', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-        const Text('Automático cambia con la hora del día', style: TextStyle(fontSize: 14, color: C.suave)),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            for (final (valor, texto) in const [('auto', 'Automático'), ('dia', 'Día'), ('noche', 'Noche')]) ...[
-              Expanded(
-                child: ChipOpcion(
-                  texto: texto,
-                  activo: e.escena == valor,
-                  alto: 50,
-                  onTap: () => e.actualizar(() => e.escena = valor),
-                ),
-              ),
-              if (valor != 'noche') const SizedBox(width: 8),
-            ],
-          ],
-        ),
-        const SizedBox(height: 14),
         BotonVidrio(
           alto: 56,
           onTap: e.apagarPantalla,
@@ -224,7 +205,7 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
           children: [
             Icon(
               e.permisoMusica ? Icons.check_circle_rounded : Icons.error_outline_rounded,
-              color: e.permisoMusica ? const Color(0xFF4ADE80) : C.ambar,
+              color: e.permisoMusica ? const Color(0xFF4CC38A) : C.ambar,
               size: 30,
             ),
             const SizedBox(width: 12),
@@ -336,7 +317,7 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
         boton(Icons.home_rounded, 'Cambiar app de inicio', Sistema.abrirAjustesInicio),
         const Padding(
           padding: EdgeInsets.only(top: 4),
-          child: Text('Mi Radio · versión 2.1 · creado por Anderaef', style: TextStyle(fontSize: 13, color: C.suave)),
+          child: Text('Mi Radio · versión 2.2 · creado por Anderaef', style: TextStyle(fontSize: 13, color: C.suave)),
         ),
       ],
     );

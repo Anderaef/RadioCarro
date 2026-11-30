@@ -63,7 +63,6 @@ class AppState extends ChangeNotifier {
   int colorCamioneta = 0;
   String? fotoCamioneta;
   bool formato24 = true;
-  String escena = 'auto'; // auto, dia, noche
   bool animaciones = true;
   int minutosApagar = 0; // 0 = nunca
   bool avisoCinturon = true;
@@ -104,12 +103,12 @@ class AppState extends ChangeNotifier {
   String _ultimaCancion = '';
 
   static const List<Color> acentos = <Color>[
-    Color(0xFF8B7CFF),
-    Color(0xFF22D3EE),
-    Color(0xFFF472B6),
-    Color(0xFFFFB547),
+    Color(0xFFFFB020), // ámbar
+    Color(0xFFFF5A4E), // rojo
+    Color(0xFF4CC38A), // verde
+    Color(0xFF5AA9FF), // azul
   ];
-  static const List<String> nombresAcento = <String>['Morado', 'Celeste', 'Rosado', 'Ámbar'];
+  static const List<String> nombresAcento = <String>['Ámbar', 'Rojo', 'Verde', 'Azul'];
 
   Color get colorAcento => (acento >= 0 && acento < acentos.length) ? acentos[acento] : acentos[0];
 
@@ -121,8 +120,6 @@ class AppState extends ChangeNotifier {
   }
 
   Momento momento([DateTime? d]) {
-    if (escena == 'dia') return Momento.dia;
-    if (escena == 'noche') return Momento.noche;
     final h = (d ?? DateTime.now()).hour;
     if (h >= 19 || h < 5) return Momento.noche;
     if (h < 7) return Momento.amanecer;
@@ -148,7 +145,6 @@ class AppState extends ChangeNotifier {
     colorCamioneta = _p.getInt('colorCamioneta') ?? colorCamioneta;
     fotoCamioneta = _p.getString('fotoCamioneta');
     formato24 = _p.getBool('formato24') ?? formato24;
-    escena = _p.getString('escena') ?? escena;
     animaciones = _p.getBool('animaciones') ?? animaciones;
     minutosApagar = _p.getInt('minutosApagar') ?? minutosApagar;
     avisoCinturon = _p.getBool('avisoCinturon') ?? avisoCinturon;
@@ -194,7 +190,6 @@ class AppState extends ChangeNotifier {
     await _p.setInt('colorCamioneta', colorCamioneta);
     await _texto('fotoCamioneta', fotoCamioneta);
     await _p.setBool('formato24', formato24);
-    await _p.setString('escena', escena);
     await _p.setBool('animaciones', animaciones);
     await _p.setInt('minutosApagar', minutosApagar);
     await _p.setBool('avisoCinturon', avisoCinturon);
