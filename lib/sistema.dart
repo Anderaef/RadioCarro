@@ -197,4 +197,25 @@ class Sistema {
       await _canal.invokeMethod<bool>('ajustesInicio');
     } catch (_) {}
   }
+
+  /// Abre el selector de Android para elegir videos (memoria, USB o tarjeta).
+  /// Devuelve la dirección de cada video y su nombre, o null si se canceló.
+  static Future<List<({String uri, String nombre})>?> elegirVideos() async {
+    final r = await _canal.invokeMethod<List<Object?>>('elegirVideos');
+    if (r == null) return null;
+    return [
+      for (final v in r)
+        if (v is Map && v['uri'] is String) (uri: v['uri'] as String, nombre: (v['nombre'] as String?) ?? 'Video'),
+    ];
+  }
+
+  /// Elige una foto y la copia a la memoria de la app. Devuelve la ruta de la copia.
+  static Future<String?> elegirFoto() => _canal.invokeMethod<String>('elegirFoto');
+
+  /// Borra una foto vieja guardada por la app.
+  static Future<void> borrarArchivo(String ruta) async {
+    try {
+      await _canal.invokeMethod<bool>('borrarArchivo', {'ruta': ruta});
+    } catch (_) {}
+  }
 }

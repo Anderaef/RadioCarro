@@ -1,8 +1,4 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../camioneta.dart';
 import '../comunes.dart';
@@ -41,21 +37,11 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
 
   Future<void> _elegirFoto(AppState e) async {
     try {
-      final r = await FilePicker.platform.pickFiles(type: FileType.image);
-      final ruta = (r == null || r.files.isEmpty) ? null : r.files.first.path;
-      if (ruta == null) return;
-      final dir = await getApplicationDocumentsDirectory();
-      final punto = ruta.lastIndexOf('.');
-      final extension = punto >= 0 ? ruta.substring(punto) : '.jpg';
-      final destino = '${dir.path}/camioneta_${DateTime.now().millisecondsSinceEpoch}$extension';
-      await File(ruta).copy(destino);
+      final destino = await Sistema.elegirFoto();
+      if (destino == null) return;
       final anterior = e.fotoCamioneta;
       e.actualizar(() => e.fotoCamioneta = destino);
-      if (anterior != null) {
-        try {
-          await File(anterior).delete();
-        } catch (_) {}
-      }
+      if (anterior != null && anterior != destino) await Sistema.borrarArchivo(anterior);
     } catch (_) {
       if (mounted) avisar(context, 'No se pudo cargar la foto.');
     }

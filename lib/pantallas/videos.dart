@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../comunes.dart';
+import '../sistema.dart';
 import '../estado.dart';
 import '../tema.dart';
 
@@ -70,24 +70,26 @@ class _PaginaVideosState extends State<PaginaVideos> {
     final i = _indice.value;
     final lista = _lista;
     if (i < 0 || i >= lista.length) return 'Ningún video';
-    return nombreArchivo(lista[i]);
+    return EstadoScope.leer(context).nombreVideo(lista[i]);
   }
 
   Future<void> _elegir() async {
     setState(() => _eligiendo = true);
     try {
-      final r = await FilePicker.platform.pickFiles(type: FileType.video, allowMultiple: true);
-      if (r != null && mounted) {
-        final nuevos = r.files.map((f) => f.path).whereType<String>().toList();
-        if (nuevos.isNotEmpty) {
-          final e = EstadoScope.leer(context);
-          final todos = <String>[...e.videos];
-          for (final n in nuevos) {
-            if (!todos.contains(n)) todos.add(n);
-          }
-          e.actualizar(() => e.videos = todos);
-          if (_ctrl.value == null) await _reproducir(todos.indexOf(nuevos.first));
+      final r = await Sistema.elegirVideos();
+      if (r != null && r.isNotEmpty && mounted) {
+        final e = EstadoScope.leer(context);
+        final todos = <String>[...e.videos];
+        final nombres = <String, String>{...e.nombresVideos};
+        for (final v in r) {
+          if (!todos.contains(v.uri)) todos.add(v.uri);
+          nombres[v.uri] = v.nombre;
         }
+        e.actualizar(() {
+          e.videos = todos;
+          e.nombresVideos = nombres;
+        });
+        if (_ctrl.value == null) await _reproducir(todos.indexOf(r.first.uri));
       }
     } catch (_) {
       if (mounted) avisar(context, 'No se pudieron abrir los videos.');
@@ -100,7 +102,10 @@ class _PaginaVideosState extends State<PaginaVideos> {
     if (i < 0 || i >= lista.length) return;
     final viejo = _ctrl.value;
     viejo?.removeListener(_alCambiar);
-    final nuevo = VideoPlayerController.file(File(lista[i]));
+    final v = lista[i];
+    final nuevo = v.startsWith('content://')
+        ? VideoPlayerController.contentUri(Uri.parse(v))
+        : VideoPlayerController.file(File(v));
     _ctrl.value = nuevo;
     _indice.value = i;
     if (viejo != null) {
@@ -112,7 +117,7 @@ class _PaginaVideosState extends State<PaginaVideos> {
       nuevo.addListener(_alCambiar);
       await nuevo.play();
     } catch (_) {
-      if (mounted) avisar(context, 'Este video no se puede reproducir.');
+      if (mounted) avisar(context, 'No se pudo abrir este video. Revisa que la memoria USB esté conectada.');
     }
   }
 
@@ -418,7 +423,7 @@ class _PaginaVideosState extends State<PaginaVideos> {
                                   itemCount: lista.length,
                                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                                   itemBuilder: (context, i) => _FilaVideo(
-                                    nombre: nombreArchivo(lista[i]),
+                                    nombre: e.nombreVideo(lista[i]),
                                     activo: i == actual,
                                     onTap: () => _reproducir(i),
                                     onQuitar: () => _quitar(i),

@@ -80,7 +80,8 @@ class AppState extends ChangeNotifier {
   String? appRadio;
   String? appTelefono;
   String? appMusica;
-  List<String> videos = <String>[];
+  List<String> videos = <String>[]; // direcciones content:// (o rutas de la versión anterior)
+  Map<String, String> nombresVideos = <String, String>{};
 
   // ---- En vivo
   Clima? clima;
@@ -170,6 +171,12 @@ class AppState extends ChangeNotifier {
     appTelefono = _p.getString('appTelefono');
     appMusica = _p.getString('appMusica');
     videos = _p.getStringList('videos') ?? <String>[];
+    try {
+      final n = jsonDecode(_p.getString('nombresVideos') ?? '{}') as Map<String, dynamic>;
+      nombresVideos = n.map((k, v) => MapEntry(k, '$v'));
+    } catch (_) {
+      nombresVideos = <String, String>{};
+    }
   }
 
   Future<void> _texto(String clave, String? valor) async {
@@ -209,9 +216,21 @@ class AppState extends ChangeNotifier {
     await _texto('appTelefono', appTelefono);
     await _texto('appMusica', appMusica);
     await _p.setStringList('videos', videos);
+    await _p.setString('nombresVideos', jsonEncode(nombresVideos));
   }
 
   /// Cambia algo, avisa a las pantallas y lo guarda.
+  /// Nombre para mostrar de un video.
+  String nombreVideo(String v) {
+    final guardado = nombresVideos[v];
+    if (guardado != null) return guardado;
+    var texto = v;
+    try {
+      texto = Uri.decodeFull(v);
+    } catch (_) {}
+    return texto.split(RegExp(r'[\\/:]')).last;
+  }
+
   void actualizar(VoidCallback cambio) {
     cambio();
     notifyListeners();
@@ -220,7 +239,9 @@ class AppState extends ChangeNotifier {
 
   // ------------------------------------------------------------ Arranque
   Future<void> iniciar() async {
-    final existentes = videos.where((v) => File(v).existsSync()).toList();
+    // Las rutas viejas que ya no existen se quitan. Los videos del USB (content://) se quedan
+    // aunque la memoria no esté puesta todavía: se revisan al reproducir.
+    final existentes = videos.where((v) => v.startsWith('content://') || File(v).existsSync()).toList();
     if (existentes.length != videos.length) actualizar(() => videos = existentes);
     // Los recordatorios que pasaron hace más de una semana se borran solos.
     final limite = DateTime.now().subtract(const Duration(days: 7));

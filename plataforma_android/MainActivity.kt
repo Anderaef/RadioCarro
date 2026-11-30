@@ -2,6 +2,7 @@ package com.anderson.mi_radio
 
 import android.content.ComponentName
 import android.content.Context
+import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -12,20 +13,26 @@ import android.media.audiofx.AudioEffect
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 class MainActivity : FlutterActivity() {
     private val canal = "mi_radio/sistema"
     private val principal = Handler(Looper.getMainLooper())
     private var controlador: MediaController? = null
+    private var pendiente: MethodChannel.Result? = null
+    private val pedirVideos = 4101
+    private val pedirFoto = 4102
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -39,6 +46,12 @@ class MainActivity : FlutterActivity() {
                 "tecla" -> {
                     teclaMultimedia(call.argument<String>("tecla") ?: "")
                     result.success(true)
+                }
+                "elegirVideos" -> elegir("video/*", true, pedirVideos, result)
+                "elegirFoto" -> elegir("image/*", false, pedirFoto, result)
+                "borrarArchivo" -> {
+                    val ruta = call.argument<String>("ruta") ?: ""
+                    result.success(ruta.startsWith(filesDir.absolutePath) && File(ruta).delete())
                 }
                 "permisoMusica" -> result.success(tienePermisoMusica())
                 "pedirPermisoMusica" -> result.success(iniciar(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)))
@@ -284,5 +297,99 @@ class MainActivity : FlutterActivity() {
         val salida = ByteArrayOutputStream()
         escalada.compress(Bitmap.CompressFormat.JPEG, 88, salida)
         return salida.toByteArray()
+    }
+
+    // ---------------------------------------------------------------- Elegir videos y foto
+
+    /** Abre el selector de archivos de Android (memoria, USB o tarjeta). */
+    private fun elegir(tipo: String, varios: Boolean, codigo: Int, result: MethodChannel.Result) {
+        pendiente?.success(null)
+        pendiente = result
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = tipo
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, varios)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        try {
+            startActivityForResult(intent, codigo)
+        } catch (e: Exception) {
+            // Radios sin selector de documentos: se intenta con el selector clásico.
+            try {
+                val clasico = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = tipo
+                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, varios)
+                }
+                startActivityForResult(clasico, codigo)
+            } catch (e2: Exception) {
+                pendiente = null
+                result.success(null)
+            }
+        }
+    }
+
+    @Deprecated("Se usa con startActivityForResult")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != pedirVideos && requestCode != pedirFoto) return
+        val r = pendiente ?: return
+        pendiente = null
+        if (resultCode != Activity.RESULT_OK || data == null) {
+            r.success(null)
+            return
+        }
+        val uris = ArrayList<Uri>()
+        val varios = data.clipData
+        if (varios != null) {
+            for (i in 0 until varios.itemCount) uris.add(varios.getItemAt(i).uri)
+        }
+        if (uris.isEmpty()) data.data?.let { uris.add(it) }
+        if (uris.isEmpty()) {
+            r.success(null)
+            return
+        }
+        if (requestCode == pedirVideos) {
+            // Se guarda el permiso para que los videos sigan disponibles después de apagar la radio.
+            val lista = ArrayList<HashMap<String, String>>()
+            for (u in uris) {
+                try {
+                    contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (e: Exception) {
+                    // algunos selectores no lo permiten; el video igual se puede ver ahora
+                }
+                lista.add(hashMapOf("uri" to u.toString(), "nombre" to nombreDe(u)))
+            }
+            r.success(lista)
+        } else {
+            // La foto se copia a la memoria de la app para que no se pierda.
+            val origen = uris[0]
+            Thread {
+                val ruta = try {
+                    val destino = File(filesDir, "camioneta_${System.currentTimeMillis()}.jpg")
+                    contentResolver.openInputStream(origen)?.use { entrada ->
+                        destino.outputStream().use { salida -> entrada.copyTo(salida) }
+                    }
+                    if (destino.exists() && destino.length() > 0) destino.absolutePath else null
+                } catch (e: Exception) {
+                    null
+                }
+                principal.post { r.success(ruta) }
+            }.start()
+        }
+    }
+
+    private fun nombreDe(uri: Uri): String {
+        try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val nombre = c.getString(0)
+                    if (!nombre.isNullOrBlank()) return nombre
+                }
+            }
+        } catch (e: Exception) {
+            // sin nombre
+        }
+        return uri.lastPathSegment?.substringAfterLast('/') ?: "Video"
     }
 }
