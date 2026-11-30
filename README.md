@@ -1,4 +1,4 @@
-# Mi Radio
+# Mi Radio 🚗📻
 
 ![Compilar APK](https://github.com/Anderaef/RadioCarro/actions/workflows/compilar-apk.yml/badge.svg)
 
@@ -11,12 +11,12 @@ Su estilo es el de un **tablero de carro**: fondo negro mate, detalles en ámbar
 ## Funciones
 
 - **Bienvenida al encender:** tu vehículo entra a la pantalla, prende las luces y la radio saluda en voz alta con tu nombre, te recuerda el cinturón y dice el clima y tus recordatorios. Al terminar la animación pasa sola al inicio, sin tocar nada.
-- **Inicio:** un paisaje de montaña que cambia solo con la hora (amanecer, día, atardecer y noche con estrellas y las luces del vehículo prendidas), el reloj en grande y la fecha. Abajo: la canción que suena, la radio FM y **Mis apps**, con 4 apps grandes a un toque.
+- **Inicio:** un paisaje de montaña que cambia solo con la hora (amanecer, día, atardecer y noche con estrellas y las luces del vehículo prendidas), el reloj en grande y la fecha. Abajo: tu música, la radio FM con sus botones y **Mis apps**, con 4 apps grandes a un toque.
 - **Apagar pantalla:** la pantalla queda en negro y la música sigue sonando. Se enciende con un toque. También puede apagarse sola después de 5, 10 o 30 minutos sin usarla (no se apaga mientras ves un video).
 - **Panel rápido:** brillo, volumen, silencio, apagar la música en 15, 30 o 60 minutos, WiFi, Bluetooth y ecualizador.
-- **Música:** canción, artista y portada de lo que suene (Bluetooth, USB, Spotify, YouTube Music…), con controles, barra de avance, volumen y ecualizador.
-- **Videos:** videoclips del USB en pantalla completa, con aleatorio y repetir. Se leen directo de la memoria, sin copiarlos a la radio. También abre YouTube y Netflix.
-- **Radio FM:** abre la app de radio del fabricante con un toque.
+- **Música (reproductor propio):** lee solo las canciones del pendrive y de la memoria, sin otras apps. Muestra título, artista y portada, con barra de avance, aleatorio, repetir, lista con buscador y filtro Pendrive / Memoria. Sigue sonando al cambiar de página o con la pantalla apagada, y pasa sola a la siguiente canción.
+- **Videos (reproductor propio):** encuentra solos los videos del pendrive y de la memoria. Pantalla completa, aleatorio y repetir.
+- **Radio FM:** se maneja desde Mi Radio, sin abrir otra app: muestra la emisora y tiene botones para cambiar a la emisora anterior o siguiente y para pausar. Si pones tu música, la radio se pausa sola (y al revés).
 - **Mapas:** destinos en Google Maps o Waze, lugares guardados (Casa, Trabajo, Familia) y búsquedas recientes.
 - **Teléfono:** teclado grande, contactos favoritos que se llaman con un toque, llamadas recientes y botón de emergencia (ECU 911).
 - **Avisos por voz:** saludo, cinturón, clima, mes de la matrícula y recordatorios propios con fecha (cita médica, pagar la luz…).
@@ -67,21 +67,18 @@ En Linux o Mac usa `bash preparar.sh`.
 
 > **Para actualizar:** cada compilación de GitHub sale con una firma distinta. Si al instalar una versión nueva dice "App no instalada", desinstala la anterior primero.
 
-## 3. Dar el permiso de música (una sola vez)
+## 3. Permisos (una sola vez)
 
-Para ver el nombre de la canción y la portada:
-
-1. Mi Radio → Ajustes → **Dar permiso**.
-2. En "Acceso a notificaciones", activa **Mi Radio** y acepta.
-3. Vuelve con el botón atrás.
-
-Sin este permiso los botones de música igual funcionan, pero no se ve qué canción suena.
+- **Leer el pendrive (necesario):** al abrir Música o Videos, toca **Permitir leer el pendrive** y luego **Permitir**. Con eso Mi Radio encuentra sola tu música y tus videos.
+- **Ver la emisora (opcional):** en Ajustes → **Dar permiso**, activa Mi Radio en "Acceso a notificaciones". Sirve para que se vea el nombre de la emisora; los botones de la radio funcionan igual sin él.
+  - En celulares con Android 13 o más nuevo, si dice "configuración restringida": Ajustes del celular → Aplicaciones → Mi Radio → **⋮** → **Permitir ajustes restringidos**, y vuelve a intentarlo.
 
 ## 4. Configurar (Mi Radio → Ajustes)
 
 - **Tu vehículo:** foto real o color del dibujo, y el nombre para el saludo.
 - **Pantalla:** hora de 24 horas, apagado automático y animaciones (apágalas si la radio va lenta).
 - **Apps de la radio:** si la radio, el teléfono o la música no abren, elige aquí la app correcta del equipo. Cada fabricante usa apps distintas, así que esto se ajusta una sola vez.
+- **Música, videos y radio:** permiso del pendrive, buscar canciones otra vez y ver la emisora.
 - **Clima:** escribe la ciudad. Necesita internet (WiFi o datos compartidos del celular).
 - **Mis apps:** en la página Apps, mantén presionadas las 4 que más uses.
 - **Teléfono:** agrega los contactos favoritos.
@@ -97,11 +94,12 @@ Si Mi Radio se cuelga: baja la barra de arriba de la pantalla, toca el engranaje
 
 ## Limitaciones
 
-- La sintonía FM, las llamadas por Bluetooth y la cámara de retro son apps del fabricante: Mi Radio las abre, pero no las reemplaza.
+- La radio FM la sintoniza el equipo: Mi Radio la controla (encender, pausar y cambiar de emisora guardada), pero buscar emisoras nuevas se hace una vez en la radio del equipo. La primera vez que se enciende, la app de radio se abre un instante y vuelve sola a Mi Radio.
+- Las llamadas por Bluetooth y la cámara de retro son del equipo: Mi Radio no las reemplaza.
 - WiFi y Bluetooth abren los ajustes de Android, porque Android no deja que una app los active sola.
 - En algunas radios, "Apagar pantalla" deja la luz de fondo muy tenue en vez de apagarla del todo.
 - La bienvenida sale cuando la radio arranca. Si la radio se queda "dormida" al quitar la llave en vez de apagarse, no se repite cada vez.
-- Los videos se leen directo de la memoria USB: si la sacas, no se pueden ver hasta que la vuelvas a conectar.
+- La música y los videos se leen directo del pendrive: si lo sacas, no se pueden ver ni escuchar hasta que lo vuelvas a conectar (y tocar ⟳ para buscar de nuevo).
 - Solo funciona en radios con **Android**. Las radios con sistema cerrado (Linux o WinCE) no permiten instalar apps.
 
 ## Si falla la compilación
@@ -121,7 +119,7 @@ Instala el APK en un celular o tablet Android y ábrela como una app normal (sin
 lib/
   main.dart            Arranque, páginas, pantalla apagada y adaptación a la pantalla
   estado.dart          Ajustes guardados y estado de la app
-  sistema.dart         Conexión con Android (música, brillo, volumen, apps, selector de archivos)
+  sistema.dart         Conexión con Android (reproductor, pendrive, radio, brillo, volumen, apps)
   tema.dart            Colores y piezas del estilo tablero
   paisaje.dart         Paisaje del inicio según la hora
   camioneta.dart       Dibujo del vehículo
@@ -133,8 +131,8 @@ preparar.bat / .sh     Scripts para generar el APK
 .github/workflows/     Compilación automática en GitHub
 ```
 
-**Hecho con:** Flutter · Kotlin · Open-Meteo · flutter_tts · video_player
+**Hecho con:** Flutter · Kotlin (MediaPlayer y MediaStore de Android) · Open-Meteo · flutter_tts · video_player
 
 ---
 
-Versión 2.2 · Hecho por **Anderson Espinosa** ([@Anderaef](https://github.com/Anderaef)).
+Versión 2.3 · Hecho por **Anderson Espinosa** ([@Anderaef](https://github.com/Anderaef)).

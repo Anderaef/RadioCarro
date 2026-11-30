@@ -23,9 +23,9 @@ class PaginaInicio extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Expanded(flex: 46, child: _TarjetaMusica()),
+              Expanded(flex: 42, child: _TarjetaMusica(irA: irA)),
               const SizedBox(width: 14),
-              const Expanded(flex: 20, child: _TarjetaRadio()),
+              Expanded(flex: 24, child: _TarjetaRadio(irA: irA)),
               const SizedBox(width: 14),
               Expanded(flex: 34, child: _TarjetaApps(irA: irA)),
             ],
@@ -235,143 +235,93 @@ class _Accesos extends StatelessWidget {
 // ------------------------------------------------------------------ Tarjetas de abajo
 
 class _TarjetaMusica extends StatelessWidget {
-  const _TarjetaMusica();
+  const _TarjetaMusica({required this.irA});
+  final ValueChanged<int> irA;
 
   @override
   Widget build(BuildContext context) {
     final e = EstadoScope.of(context);
-    final m = e.musica;
-    final portada = m?.portada;
+    final c = e.cancion;
+    final sonando = e.sonandoMusica;
     final brillo = e.colorPortada ?? C.acento;
-    final sonando = m?.sonando ?? false;
-    return Vidrio(
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(13),
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  AspectRatio(
-                    aspectRatio: 1,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: const Color(0xFF1C1E22),
-                        border: Border.all(color: brillo.withOpacity(0.6), width: 1.5),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: portada != null
-                          ? Image.memory(portada, fit: BoxFit.cover, gaplessPlayback: true)
-                          : const Icon(Icons.music_note_rounded, size: 52, color: C.acento),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Etiqueta(
-                                !e.permisoMusica
-                                    ? 'Música'
-                                    : (m == null ? 'Nada sonando' : (sonando ? 'Sonando en ${m.app}' : 'En pausa · ${m.app}')),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          m == null || m.titulo.isEmpty ? 'Tu música' : m.titulo,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          m == null ? 'Bluetooth, USB o apps' : m.artista,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14, color: C.suave),
-                        ),
-                        const SizedBox(height: 8),
-                        if (!e.permisoMusica)
-                          BotonVidrio(
-                            alto: 46,
-                            radio: 14,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            onTap: Sistema.pedirPermisoMusica,
-                            child: const Text('Ver la canción que suena', style: TextStyle(fontSize: 14)),
-                          )
-                        else
-                          Row(
-                            children: [
-                              BotonRedondo(
-                                icono: Icons.skip_previous_rounded,
-                                tam: 46,
-                                etiqueta: 'Canción anterior',
-                                onTap: () => Sistema.controlMusica('anterior'),
-                              ),
-                              const SizedBox(width: 12),
-                              BotonRedondo(
-                                icono: sonando ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                tam: 56,
-                                primario: true,
-                                etiqueta: sonando ? 'Pausar' : 'Reproducir',
-                                onTap: () => Sistema.controlMusica('play_pausa'),
-                              ),
-                              const SizedBox(width: 12),
-                              BotonRedondo(
-                                icono: Icons.skip_next_rounded,
-                                tam: 46,
-                                etiqueta: 'Canción siguiente',
-                                onTap: () => Sistema.controlMusica('siguiente'),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TarjetaRadio extends StatelessWidget {
-  const _TarjetaRadio();
-
-  @override
-  Widget build(BuildContext context) {
     return Vidrio(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Row(
         children: [
-          const Row(
-            children: [
-              Mosaico(icono: Icons.radio_rounded, colores: G.naranja, tam: 44),
-              SizedBox(width: 12),
-              Expanded(child: Text('Radio FM', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
-            ],
+          GestureDetector(
+            onTap: () => irA(3),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xFF1C1E22),
+                  border: Border.all(color: brillo.withOpacity(0.6), width: 1.5),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: e.portada != null
+                    ? Image.memory(e.portada!, fit: BoxFit.cover, gaplessPlayback: true)
+                    : const Icon(Icons.music_note_rounded, size: 52, color: C.acento),
+              ),
+            ),
           ),
-          BotonPrimario(
-            alto: 54,
-            radio: 10,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            onTap: () => abrirVinculada(context, 'radio'),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [Icon(Icons.radio_rounded, size: 22), SizedBox(width: 8), Text('Abrir', style: TextStyle(fontSize: 18))],
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Etiqueta(c == null ? 'Mi música' : (sonando ? 'Sonando' : 'En pausa')),
+                const SizedBox(height: 4),
+                Text(
+                  c?.titulo ?? (!e.permisoArchivos || e.canciones.isEmpty ? 'Tu música del pendrive' : 'Toca ▶ para empezar'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  c == null
+                      ? (e.canciones.isEmpty ? 'Conecta el pendrive' : '${e.cola.length} canciones')
+                      : (c.artista.isEmpty ? (c.usb ? 'Pendrive' : 'Memoria') : c.artista),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, color: C.suave),
+                ),
+                const SizedBox(height: 8),
+                if (!e.permisoArchivos)
+                  BotonVidrio(
+                    alto: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    onTap: () => irA(3),
+                    child: const Text('Leer el pendrive', style: TextStyle(fontSize: 15)),
+                  )
+                else
+                  Row(
+                    children: [
+                      BotonRedondo(
+                        icono: Icons.skip_previous_rounded,
+                        tam: 46,
+                        etiqueta: 'Canción anterior',
+                        onTap: e.anteriorCancion,
+                      ),
+                      const SizedBox(width: 12),
+                      BotonRedondo(
+                        icono: sonando ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        tam: 56,
+                        primario: true,
+                        etiqueta: sonando ? 'Pausar' : 'Reproducir',
+                        onTap: e.alternarMusica,
+                      ),
+                      const SizedBox(width: 12),
+                      BotonRedondo(
+                        icono: Icons.skip_next_rounded,
+                        tam: 46,
+                        etiqueta: 'Canción siguiente',
+                        onTap: e.siguienteCancion,
+                      ),
+                    ],
+                  ),
+              ],
             ),
           ),
         ],
@@ -380,8 +330,69 @@ class _TarjetaRadio extends StatelessWidget {
   }
 }
 
-/// Apps que se usan seguido, grandes y a un toque. Se eligen en Apps (mantener presionada).
-/// Mientras no se elija ninguna, se muestran las conocidas que estén instaladas.
+/// La radio FM del equipo, controlada desde aquí (sin abrir su app).
+class _TarjetaRadio extends StatelessWidget {
+  const _TarjetaRadio({required this.irA});
+  final ValueChanged<int> irA;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = EstadoScope.of(context);
+    final r = e.radio;
+    final suena = r?.sonando ?? false;
+    final emisora = (r?.titulo.isNotEmpty ?? false) ? r!.titulo : 'Radio FM';
+    return Vidrio(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          GestureDetector(
+            onTap: () => irA(2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Etiqueta(suena ? 'Radio · sonando' : 'Radio'),
+                const SizedBox(height: 6),
+                Text(
+                  emisora,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, fontFamily: fuenteNumeros),
+                ),
+              ],
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              BotonRedondo(
+                icono: Icons.skip_previous_rounded,
+                tam: 46,
+                etiqueta: 'Emisora anterior',
+                onTap: () => e.radioControl('anterior'),
+              ),
+              BotonRedondo(
+                icono: suena ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                tam: 56,
+                primario: true,
+                etiqueta: suena ? 'Pausar la radio' : 'Encender la radio',
+                onTap: () => suena ? e.radioControl('pausar') : e.encenderRadio(),
+              ),
+              BotonRedondo(
+                icono: Icons.skip_next_rounded,
+                tam: 46,
+                etiqueta: 'Emisora siguiente',
+                onTap: () => e.radioControl('siguiente'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TarjetaApps extends StatelessWidget {
   const _TarjetaApps({required this.irA});
   final ValueChanged<int> irA;

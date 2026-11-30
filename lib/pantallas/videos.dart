@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../comunes.dart';
-import '../sistema.dart';
 import '../estado.dart';
 import '../tema.dart';
 
@@ -25,7 +24,6 @@ class _PaginaVideosState extends State<PaginaVideos> {
   final ValueNotifier<bool> _aleatorio = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _repetir = ValueNotifier<bool>(false);
   final math.Random _azar = math.Random();
-  bool _eligiendo = false;
   bool _avanzando = false;
   bool _enPantallaCompleta = false;
   bool _visible = false;
@@ -71,30 +69,6 @@ class _PaginaVideosState extends State<PaginaVideos> {
     final lista = _lista;
     if (i < 0 || i >= lista.length) return 'Ningún video';
     return EstadoScope.leer(context).nombreVideo(lista[i]);
-  }
-
-  Future<void> _elegir() async {
-    setState(() => _eligiendo = true);
-    try {
-      final r = await Sistema.elegirVideos();
-      if (r != null && r.isNotEmpty && mounted) {
-        final e = EstadoScope.leer(context);
-        final todos = <String>[...e.videos];
-        final nombres = <String, String>{...e.nombresVideos};
-        for (final v in r) {
-          if (!todos.contains(v.uri)) todos.add(v.uri);
-          nombres[v.uri] = v.nombre;
-        }
-        e.actualizar(() {
-          e.videos = todos;
-          e.nombresVideos = nombres;
-        });
-        if (_ctrl.value == null) await _reproducir(todos.indexOf(r.first.uri));
-      }
-    } catch (_) {
-      if (mounted) avisar(context, 'No se pudieron abrir los videos.');
-    }
-    if (mounted) setState(() => _eligiendo = false);
   }
 
   Future<void> _reproducir(int i) async {
@@ -174,21 +148,6 @@ class _PaginaVideosState extends State<PaginaVideos> {
       return;
     }
     if (_indice.value > 0) _reproducir(_indice.value - 1);
-  }
-
-  void _quitar(int i) {
-    final e = EstadoScope.leer(context);
-    final lista = <String>[...e.videos]..removeAt(i);
-    if (i == _indice.value) {
-      final c = _ctrl.value;
-      c?.removeListener(_alCambiar);
-      _ctrl.value = null;
-      _indice.value = -1;
-      if (c != null) WidgetsBinding.instance.addPostFrameCallback((_) => c.dispose());
-    } else if (i < _indice.value) {
-      _indice.value = _indice.value - 1;
-    }
-    e.actualizar(() => e.videos = lista);
   }
 
   Future<void> _pantallaCompleta() async {
@@ -396,25 +355,51 @@ class _PaginaVideosState extends State<PaginaVideos> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      BotonPrimario(
-                        alto: 56,
-                        onTap: _eligiendo ? null : _elegir,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(_eligiendo ? Icons.hourglass_top_rounded : Icons.folder_open_rounded),
-                            const SizedBox(width: 10),
-                            Text(_eligiendo ? 'Cargando…' : 'Elegir videos del USB'),
-                          ],
-                        ),
+                      Row(
+                        children: [
+                          Expanded(child: Etiqueta('${lista.length} videos')),
+                          Tooltip(
+                            message: 'Buscar videos otra vez',
+                            child: BotonVidrio(
+                              alto: 48,
+                              ancho: 48,
+                              padding: EdgeInsets.zero,
+                              onTap: e.buscandoMedios ? null : e.cargarMedios,
+                              child: Icon(e.buscandoMedios ? Icons.hourglass_top_rounded : Icons.refresh_rounded),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 14),
-                      const Etiqueta('Tus videos'),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Expanded(
-                        child: lista.isEmpty
+                        child: !e.permisoArchivos
+                            ? Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.usb_rounded, size: 54, color: C.acento),
+                                    const SizedBox(height: 10),
+                                    const Text(
+                                      'Permite leer el pendrive para ver tus videos',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(fontSize: 16, color: C.claro),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    BotonPrimario(
+                                      alto: 54,
+                                      onTap: e.pedirPermisoArchivos,
+                                      child: const Text('Permitir'),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : lista.isEmpty
                             ? const Center(
-                                child: Text('Todavía no elegiste videos', style: TextStyle(color: C.suave)),
+                                child: Text(
+                                  'No hay videos. Conecta el pendrive y toca ⟳',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 16, color: C.suave),
+                                ),
                               )
                             : ValueListenableBuilder<int>(
                                 valueListenable: _indice,
@@ -426,43 +411,9 @@ class _PaginaVideosState extends State<PaginaVideos> {
                                     nombre: e.nombreVideo(lista[i]),
                                     activo: i == actual,
                                     onTap: () => _reproducir(i),
-                                    onQuitar: () => _quitar(i),
                                   ),
                                 ),
                               ),
-                      ),
-                      const SizedBox(height: 12),
-                      const Etiqueta('Apps de video'),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _BotonAppVideo(
-                              icono: Icons.smart_display_rounded,
-                              colores: G.rojo,
-                              texto: 'YouTube',
-                              onTap: () => abrirPaquete(context, 'com.google.android.youtube', 'YouTube'),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _BotonAppVideo(
-                              icono: Icons.movie_rounded,
-                              colores: G.rosa,
-                              texto: 'Netflix',
-                              onTap: () => abrirPaquete(context, 'com.netflix.mediaclient', 'Netflix'),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _BotonAppVideo(
-                              icono: Icons.apps_rounded,
-                              colores: G.azul,
-                              texto: 'Más apps',
-                              onTap: () => widget.irA(6),
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
@@ -477,11 +428,10 @@ class _PaginaVideosState extends State<PaginaVideos> {
 }
 
 class _FilaVideo extends StatelessWidget {
-  const _FilaVideo({required this.nombre, required this.activo, required this.onTap, required this.onQuitar});
+  const _FilaVideo({required this.nombre, required this.activo, required this.onTap});
   final String nombre;
   final bool activo;
   final VoidCallback onTap;
-  final VoidCallback onQuitar;
 
   @override
   Widget build(BuildContext context) {
@@ -520,11 +470,6 @@ class _FilaVideo extends StatelessWidget {
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Quitar de la lista',
-                  onPressed: onQuitar,
-                  icon: const Icon(Icons.close_rounded, size: 20, color: C.suave),
-                ),
               ],
             ),
           ),
@@ -534,32 +479,6 @@ class _FilaVideo extends StatelessWidget {
   }
 }
 
-class _BotonAppVideo extends StatelessWidget {
-  const _BotonAppVideo({required this.icono, required this.colores, required this.texto, required this.onTap});
-  final IconData icono;
-  final List<Color> colores;
-  final String texto;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return BotonVidrio(
-      alto: 76,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Mosaico(icono: icono, colores: colores, tam: 34),
-          const SizedBox(height: 6),
-          Text(texto, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Botón para prender o apagar "aleatorio" o "repetir".
 class _Alternar extends StatelessWidget {
   const _Alternar({required this.valor, required this.icono, required this.etiqueta, this.tam = 52});
   final ValueNotifier<bool> valor;

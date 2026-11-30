@@ -198,43 +198,53 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
   }
 
   Widget _musica(AppState e) {
-    return _Tarjeta(
-      titulo: 'Música',
-      children: [
-        Row(
+    Widget estado(bool ok, String titulo, String detalle) => Row(
           children: [
             Icon(
-              e.permisoMusica ? Icons.check_circle_rounded : Icons.error_outline_rounded,
-              color: e.permisoMusica ? const Color(0xFF4CC38A) : C.ambar,
-              size: 30,
+              ok ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+              color: ok ? const Color(0xFF4CC38A) : C.ambar,
+              size: 28,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    e.permisoMusica ? 'Ve la canción que suena' : 'Falta un permiso',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    e.permisoMusica
-                        ? 'Nombre, artista y portada de cualquier app'
-                        : 'Activa «Mi Radio» en Acceso a notificaciones',
-                    style: const TextStyle(fontSize: 14, color: C.suave),
-                  ),
+                  Text(titulo, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  Text(detalle, style: const TextStyle(fontSize: 14, color: C.suave)),
                 ],
               ),
             ),
           ],
+        );
+    return _Tarjeta(
+      titulo: 'Música, videos y radio',
+      children: [
+        estado(
+          e.permisoArchivos,
+          e.permisoArchivos ? 'Pendrive y memoria' : 'Falta permiso para el pendrive',
+          e.permisoArchivos
+              ? '${e.canciones.length} canciones · ${e.videos.length} videos'
+              : 'Para tocar tu música y tus videos',
+        ),
+        const SizedBox(height: 10),
+        if (!e.permisoArchivos)
+          BotonPrimario(alto: 52, onTap: e.pedirPermisoArchivos, child: const Text('Permitir leer el pendrive'))
+        else
+          BotonVidrio(
+            alto: 52,
+            onTap: e.buscandoMedios ? null : e.cargarMedios,
+            child: Text(e.buscandoMedios ? 'Buscando…' : 'Buscar canciones y videos otra vez'),
+          ),
+        const SizedBox(height: 16),
+        estado(
+          e.permisoMusica,
+          e.permisoMusica ? 'Se ve la emisora de la radio' : 'Ver la emisora (opcional)',
+          e.permisoMusica ? 'El nombre de la emisora sale en el inicio' : 'Los botones de la radio funcionan igual',
         ),
         if (!e.permisoMusica) ...[
           const SizedBox(height: 10),
-          BotonPrimario(
-            alto: 54,
-            onTap: Sistema.pedirPermisoMusica,
-            child: const Text('Dar permiso'),
-          ),
+          BotonVidrio(alto: 52, onTap: Sistema.pedirPermisoMusica, child: const Text('Dar permiso')),
         ],
       ],
     );
@@ -246,7 +256,6 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
       children: [
         _FilaVinculada(tipo: 'radio', icono: Icons.radio_rounded, colores: G.naranja, titulo: 'Radio FM'),
         _FilaVinculada(tipo: 'telefono', icono: Icons.phone_rounded, colores: G.verde2, titulo: 'Teléfono Bluetooth'),
-        _FilaVinculada(tipo: 'musica', icono: Icons.music_note_rounded, colores: G.rosa, titulo: 'Música'),
       ],
     );
   }
@@ -317,7 +326,7 @@ class _PaginaAjustesState extends State<PaginaAjustes> {
         boton(Icons.home_rounded, 'Cambiar app de inicio', Sistema.abrirAjustesInicio),
         const Padding(
           padding: EdgeInsets.only(top: 4),
-          child: Text('Mi Radio · versión 2.2 · creado por Anderaef', style: TextStyle(fontSize: 13, color: C.suave)),
+          child: Text('Mi Radio · versión 2.3 · creado por Anderaef', style: TextStyle(fontSize: 13, color: C.suave)),
         ),
       ],
     );

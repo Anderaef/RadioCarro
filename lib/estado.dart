@@ -87,9 +87,27 @@ class AppState extends ChangeNotifier {
   bool climaCargando = false;
   List<AppInfo> apps = <AppInfo>[];
   bool cargandoApps = false;
-  bool permisoMusica = false;
-  MusicaActual? musica;
+  bool permisoMusica = false; // permiso de notificaciones: sirve para ver la emisora de la radio
   Color? colorPortada;
+
+  // Música y videos del pendrive y la memoria
+  bool permisoArchivos = false;
+  bool buscandoMedios = false;
+  List<Medio> canciones = <Medio>[];
+  String filtroMusica = 'todo'; // todo, usb, memoria
+  Medio? cancion; // la que suena o la última elegida
+  Uint8List? portada;
+  bool sonandoMusica = false;
+  int posicionMusica = 0;
+  int duracionMusica = 0;
+  bool aleatorio = false;
+  bool repetir = false;
+  int _erroresSeguidos = 0;
+  Timer? _timerReproductor;
+
+  // Radio FM del equipo
+  ({String titulo, String subtitulo, bool sonando})? radio;
+  bool _radioEncendida = false;
   bool pantallaApagada = false;
   double brillo = -1; // -1 = brillo normal del sistema
   bool silenciado = false;
@@ -100,7 +118,6 @@ class AppState extends ChangeNotifier {
   Timer? _timerClima;
   Timer? _timerMusica;
   Timer? _timerTemporizador;
-  String _ultimaCancion = '';
 
   static const List<Color> acentos = <Color>[
     Color(0xFFFFB020), // ámbar
@@ -167,6 +184,9 @@ class AppState extends ChangeNotifier {
     appTelefono = _p.getString('appTelefono');
     appMusica = _p.getString('appMusica');
     videos = _p.getStringList('videos') ?? <String>[];
+    aleatorio = _p.getBool('aleatorio') ?? false;
+    repetir = _p.getBool('repetir') ?? false;
+    filtroMusica = _p.getString('filtroMusica') ?? 'todo';
     try {
       final n = jsonDecode(_p.getString('nombresVideos') ?? '{}') as Map<String, dynamic>;
       nombresVideos = n.map((k, v) => MapEntry(k, '$v'));
@@ -211,6 +231,9 @@ class AppState extends ChangeNotifier {
     await _texto('appTelefono', appTelefono);
     await _texto('appMusica', appMusica);
     await _p.setStringList('videos', videos);
+    await _p.setBool('aleatorio', aleatorio);
+    await _p.setBool('repetir', repetir);
+    await _p.setString('filtroMusica', filtroMusica);
     await _p.setString('nombresVideos', jsonEncode(nombresVideos));
   }
 
@@ -245,6 +268,8 @@ class AppState extends ChangeNotifier {
     unawaited(actualizarClima());
     unawaited(cargarApps());
     unawaited(revisarPermisoMusica());
+    unawaited(revisarArchivos());
+    _timerReproductor ??= Timer.periodic(const Duration(seconds: 1), (_) => _leerReproductor());
     silenciado = await Sistema.estaSilenciado();
     _timerClima?.cancel();
     _timerClima = Timer.periodic(const Duration(minutes: 30), (_) => actualizarClima());
@@ -254,6 +279,8 @@ class AppState extends ChangeNotifier {
   void enPrimerPlano(bool visible) {
     if (visible) {
       unawaited(revisarPermisoMusica());
+      // al volver (por ejemplo, después de aceptar el permiso o conectar el pendrive) se vuelve a buscar
+      unawaited(revisarArchivos());
     } else {
       _timerMusica?.cancel();
       _timerMusica = null;
@@ -297,64 +324,225 @@ class AppState extends ChangeNotifier {
     });
   }
 
-  // ------------------------------------------------------------ Música que suena
+  // ------------------------------------------------------------ Radio FM del equipo
+  /// El permiso de notificaciones solo sirve para ver qué emisora suena; los botones funcionan sin él.
   Future<void> revisarPermisoMusica() async {
     permisoMusica = await Sistema.permisoMusica();
     notifyListeners();
     _timerMusica?.cancel();
     _timerMusica = null;
-    if (permisoMusica) {
-      await _leerMusica();
-      var vuelta = 0;
-      _timerMusica = Timer.periodic(const Duration(seconds: 1), (_) {
-        vuelta++;
-        // Con la pantalla apagada se revisa cada 3 segundos para gastar menos.
-        if (pantallaApagada && vuelta % 3 != 0) return;
-        _leerMusica();
-      });
+    await _leerRadio();
+    var vuelta = 0;
+    _timerMusica = Timer.periodic(const Duration(seconds: 2), (_) {
+      vuelta++;
+      if (pantallaApagada && vuelta % 3 != 0) return;
+      _leerRadio();
+    });
+  }
+
+  String? get paqueteRadio => paqueteDe('radio') ?? _buscar('radio');
+
+  Future<void> _leerRadio() async {
+    final paquete = paqueteRadio;
+    if (!permisoMusica || paquete == null) return;
+    final r = await Sistema.radioEstado(paquete);
+    if (r?.titulo != radio?.titulo || r?.subtitulo != radio?.subtitulo || r?.sonando != radio?.sonando) {
+      radio = r;
+      notifyListeners();
     }
   }
 
-  bool _leyendo = false;
+  /// Cambia de emisora o pausa la radio sin abrir su app.
+  Future<void> radioControl(String accion) async {
+    final paquete = paqueteRadio;
+    if (paquete == null) return;
+    if (accion != 'pausar' && sonandoMusica) await pausarMusica();
+    await Sistema.radioControl(paquete, accion);
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await _leerRadio();
+  }
 
-  Future<void> _leerMusica() async {
-    if (_leyendo) return; // si la lectura anterior no terminó, no se amontonan
-    _leyendo = true;
+  /// Enciende la radio. La primera vez la app de radio se abre un instante para arrancar y vuelve sola.
+  Future<void> encenderRadio() async {
+    final paquete = paqueteRadio;
+    if (paquete == null) return;
+    if (sonandoMusica) await pausarMusica();
+    pausarVideos.value++;
+    await Sistema.radioControl(paquete, 'reproducir');
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    await _leerRadio();
+    final suena = radio?.sonando ?? false;
+    if (!suena && !_radioEncendida) await Sistema.abrirYVolver(paquete);
+    _radioEncendida = true;
+  }
+
+  // ------------------------------------------------------------ Música y videos del pendrive
+  Future<void> revisarArchivos() async {
+    permisoArchivos = await Sistema.permisoArchivos();
+    notifyListeners();
+    if (permisoArchivos) await cargarMedios();
+  }
+
+  /// Pide el permiso para leer el pendrive y la memoria (una sola vez).
+  Future<void> pedirPermisoArchivos() async {
+    await Sistema.pedirPermisoArchivos();
+    // Android muestra su ventana; al aceptar, la app vuelve y se revisa de nuevo.
+    for (var i = 0; i < 20 && !permisoArchivos; i++) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      permisoArchivos = await Sistema.permisoArchivos();
+    }
+    notifyListeners();
+    if (permisoArchivos) await cargarMedios();
+  }
+
+  /// Busca toda la música y los videos del pendrive, la tarjeta y la memoria.
+  Future<void> cargarMedios() async {
+    if (buscandoMedios) return;
+    buscandoMedios = true;
+    notifyListeners();
+    final musica = await Sistema.bibliotecaMusica();
+    final vids = await Sistema.bibliotecaVideos();
+    canciones = musica;
+    videos = [for (final v in vids) v.uri];
+    nombresVideos = {for (final v in vids) v.uri: v.titulo};
+    buscandoMedios = false;
+    notifyListeners();
+  }
+
+  /// Canciones según el filtro elegido (todo, pendrive o memoria).
+  List<Medio> get cola {
+    switch (filtroMusica) {
+      case 'usb':
+        return canciones.where((c) => c.usb).toList();
+      case 'memoria':
+        return canciones.where((c) => !c.usb).toList();
+      default:
+        return canciones;
+    }
+  }
+
+  bool get hayUsb => canciones.any((c) => c.usb);
+
+  Future<void> reproducirCancion(Medio m) async {
+    cancion = m;
+    portada = null;
+    colorPortada = null;
+    posicionMusica = 0;
+    duracionMusica = m.duracion;
+    sonandoMusica = true;
+    notifyListeners();
+    pausarVideos.value++;
+    final paquete = paqueteRadio;
+    if (paquete != null && (radio?.sonando ?? false)) unawaited(Sistema.radioControl(paquete, 'pausar'));
+    await Sistema.reproducir(m.uri);
+    final p = await Sistema.portadaDe(m.uri);
+    if (cancion?.uri != m.uri) return;
+    portada = p;
+    colorPortada = p == null ? null : await colorDominante(p);
+    notifyListeners();
+  }
+
+  Future<void> alternarMusica() async {
+    final actual = cancion;
+    if (actual == null) {
+      final c = cola;
+      if (c.isNotEmpty) await reproducirCancion(aleatorio ? c[math.Random().nextInt(c.length)] : c.first);
+      return;
+    }
+    final e = await Sistema.estadoMusica();
+    if (!e.hay) {
+      await reproducirCancion(actual);
+    } else if (e.sonando) {
+      await pausarMusica();
+    } else {
+      sonandoMusica = true;
+      notifyListeners();
+      pausarVideos.value++;
+      await Sistema.seguirMusica();
+    }
+  }
+
+  Future<void> pausarMusica() async {
+    sonandoMusica = false;
+    notifyListeners();
+    await Sistema.pausarMusica();
+  }
+
+  Future<void> siguienteCancion() async {
+    final c = cola;
+    if (c.isEmpty) return;
+    if (aleatorio && c.length > 1) {
+      final r = math.Random();
+      var m = c[r.nextInt(c.length)];
+      while (m.uri == cancion?.uri) {
+        m = c[r.nextInt(c.length)];
+      }
+      await reproducirCancion(m);
+      return;
+    }
+    final i = c.indexWhere((m) => m.uri == cancion?.uri);
+    await reproducirCancion(c[(i + 1) % c.length]);
+  }
+
+  Future<void> anteriorCancion() async {
+    if (posicionMusica > 5000) {
+      posicionMusica = 0;
+      await Sistema.buscarMusica(0);
+      return;
+    }
+    final c = cola;
+    if (c.isEmpty) return;
+    final i = c.indexWhere((m) => m.uri == cancion?.uri);
+    await reproducirCancion(c[i <= 0 ? c.length - 1 : i - 1]);
+  }
+
+  Future<void> buscarEnCancion(int ms) async {
+    posicionMusica = ms;
+    await Sistema.buscarMusica(ms);
+  }
+
+  void cambiarFiltro(String filtro) => actualizar(() => filtroMusica = filtro);
+  void alternarAleatorio() => actualizar(() => aleatorio = !aleatorio);
+  void alternarRepetir() => actualizar(() => repetir = !repetir);
+
+  bool _leyendoReproductor = false;
+
+  /// Cada segundo: avance de la canción y paso a la siguiente cuando termina.
+  Future<void> _leerReproductor() async {
+    if (_leyendoReproductor || cancion == null) return;
+    _leyendoReproductor = true;
     try {
-      await _leerMusicaAhora();
-    } catch (_) {
-      // si Android no responde, se intenta en la siguiente vuelta
-    } finally {
-      _leyendo = false;
-    }
-  }
-
-  Future<void> _leerMusicaAhora() async {
-    final m = await Sistema.musicaActual();
-    if (m == null) {
-      if (musica != null) {
-        musica = null;
-        colorPortada = null;
-        _ultimaCancion = '';
+      final e = await Sistema.estadoMusica();
+      posicionMusica = e.posicion;
+      if (e.duracion > 0) duracionMusica = e.duracion;
+      if (e.termino) {
+        if (e.error) {
+          _erroresSeguidos++;
+          // si varias canciones seguidas no se pueden leer (pendrive sacado), se detiene
+          if (_erroresSeguidos >= math.min(5, math.max(1, cola.length))) {
+            _erroresSeguidos = 0;
+            sonandoMusica = false;
+            notifyListeners();
+            return;
+          }
+        } else {
+          _erroresSeguidos = 0;
+        }
+        if (repetir && !e.error && cancion != null) {
+          await reproducirCancion(cancion!);
+        } else {
+          await siguienteCancion();
+        }
+        return;
+      }
+      if (e.hay && e.sonando != sonandoMusica) {
+        sonandoMusica = e.sonando;
         notifyListeners();
       }
-      return;
-    }
-    final clave = '${m.titulo}|${m.artista}|${m.app}';
-    if (clave != _ultimaCancion) {
-      _ultimaCancion = clave;
-      final conPortada = await Sistema.musicaActual(portada: true);
-      final portada = conPortada?.portada;
-      musica = m.conPortada(portada);
-      colorPortada = portada == null ? null : await colorDominante(portada);
-      notifyListeners();
-      return;
-    }
-    // La posición se actualiza sin redibujar toda la app: la barra de avance la lee sola cada segundo.
-    final anterior = musica;
-    musica = m.conPortada(anterior?.portada);
-    if (anterior == null || anterior.sonando != m.sonando || anterior.duracion != m.duracion) {
-      notifyListeners();
+    } catch (_) {
+      // se intenta en la siguiente vuelta
+    } finally {
+      _leyendoReproductor = false;
     }
   }
 
@@ -392,7 +580,9 @@ class AppState extends ChangeNotifier {
     finTemporizador = DateTime.now().add(Duration(minutes: minutos));
     _timerTemporizador = Timer(Duration(minutes: minutos), () {
       finTemporizador = null;
-      Sistema.controlMusica('pausar');
+      pausarMusica();
+      final paquete = paqueteRadio;
+      if (paquete != null) Sistema.radioControl(paquete, 'pausar');
       pausarVideos.value++;
       notifyListeners();
     });
@@ -470,6 +660,7 @@ class AppState extends ChangeNotifier {
     final claves = _claves[tipo] ?? const <String>[];
     for (final c in claves) {
       for (final a in apps) {
+        if (a.paquete == 'com.anderson.mi_radio') continue; // no confundirse con esta misma app
         if (a.nombre.toLowerCase().contains(c) || a.paquete.toLowerCase().contains(c)) return a.paquete;
       }
     }
@@ -493,6 +684,7 @@ class AppState extends ChangeNotifier {
   void dispose() {
     _timerClima?.cancel();
     _timerMusica?.cancel();
+    _timerReproductor?.cancel();
     _timerTemporizador?.cancel();
     pausarVideos.dispose();
     super.dispose();
