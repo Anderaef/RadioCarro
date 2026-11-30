@@ -91,6 +91,8 @@ Sin este permiso los botones de música igual funcionan, pero no se ve qué canc
 
 Mi Radio → Ajustes → **Cambiar app de inicio** → elige el inicio original. También puedes desinstalar Mi Radio.
 
+Si Mi Radio se cuelga: baja la barra de arriba de la pantalla, toca el engranaje ⚙️ y entra a **Aplicaciones → Mi Radio → Forzar detención → Desinstalar**. La radio vuelve sola a su inicio original.
+
 ---
 
 ## Limitaciones
@@ -100,6 +102,7 @@ Mi Radio → Ajustes → **Cambiar app de inicio** → elige el inicio original.
 - En algunas radios, "Apagar pantalla" deja la luz de fondo muy tenue en vez de apagarla del todo.
 - La bienvenida sale cuando la radio arranca. Si la radio se queda "dormida" al quitar la llave en vez de apagarse, no se repite cada vez.
 - Los videos se leen directo de la memoria USB: si la sacas, no se pueden ver hasta que la vuelvas a conectar.
+- Solo funciona en radios con **Android**. Las radios con sistema cerrado (Linux o WinCE) no permiten instalar apps.
 
 ## Si falla la compilación
 
