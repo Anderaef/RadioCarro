@@ -1,14 +1,16 @@
-# Mi Radio
+# Mi Radio 🚗📻
 
 ![Compilar APK](https://github.com/Anderaef/RadioCarro/actions/workflows/compilar-apk.yml/badge.svg)
 
-App de inicio (launcher) para la radio Android tipo tablet de una camioneta Chevrolet de los años 2000. Reemplaza la pantalla principal del equipo y se abre sola cada vez que se enciende el carro.
+App de inicio (launcher) para radios Android de carro, esas pantallas tipo tablet que se instalan en el tablero. Reemplaza la pantalla principal del equipo y se abre sola cada vez que se enciende el carro.
 
-Está pensada para que la use una persona mayor: letras y botones grandes, avisos por voz y todo se configura una sola vez en Ajustes. Funciona bien en radios de 4 GB de RAM: las páginas que no se ven quedan quietas, el paisaje se dibuja una sola vez y las animaciones se pueden apagar.
+Sirve para cualquier marca y modelo de vehículo, siempre que la radio tenga Android 7 o más nuevo. Es fácil de usar para cualquier persona, incluso personas mayores: letras y botones grandes, avisos por voz y todo se configura una sola vez en Ajustes.
+
+Funciona fluido en radios de gama media (desde 4 GB de RAM): las páginas que no se ven quedan quietas, el paisaje se dibuja una sola vez y las animaciones se pueden apagar.
 
 ## Funciones
 
-- **Bienvenida al encender:** la camioneta entra a la pantalla, prende las luces y la radio saluda en voz alta con tu nombre, te recuerda el cinturón y dice el clima y tus recordatorios. Se cierra sola o con un toque.
+- **Bienvenida al encender:** tu vehículo entra a la pantalla, prende las luces y la radio saluda en voz alta con tu nombre, te recuerda el cinturón y dice el clima y tus recordatorios. Se cierra sola o con un toque.
 - **Inicio:** paisaje de montaña que cambia con la hora (amanecer, día, atardecer y noche con estrellas), reloj grande, fecha, clima con pronóstico de 4 días y apps favoritas. Abajo: la canción que suena, la radio FM, llamar rápido y los recordatorios de hoy.
 - **Apagar pantalla:** la pantalla queda en negro y la música sigue sonando. Se enciende con un toque. También puede apagarse sola después de 5, 10 o 30 minutos sin usarla (no se apaga mientras ves un video).
 - **Panel rápido:** brillo, volumen, silencio, apagar la música en 15, 30 o 60 minutos, WiFi, Bluetooth y ecualizador.
@@ -16,10 +18,10 @@ Está pensada para que la use una persona mayor: letras y botones grandes, aviso
 - **Videos:** videoclips del USB en pantalla completa, con aleatorio y repetir. También abre YouTube y Netflix.
 - **Radio FM:** abre la app de radio del fabricante con un toque.
 - **Mapas:** destinos en Google Maps o Waze, lugares guardados (Casa, Trabajo, Familia) y búsquedas recientes.
-- **Teléfono:** teclado grande, contactos favoritos que se llaman con un toque, llamadas recientes y ECU 911.
+- **Teléfono:** teclado grande, contactos favoritos que se llaman con un toque, llamadas recientes y botón de emergencia (ECU 911).
 - **Avisos por voz:** saludo, cinturón, clima, mes de la matrícula y recordatorios propios con fecha (cita médica, pagar la luz…).
 - **Apps:** todas las apps del equipo. Mantén presionada una para ponerla en el inicio (sale una ⭐).
-- **Ajustes:** foto o color de la camioneta, nombre del saludo, color de la app, hora de 24 horas, apagado automático, paisaje, animaciones, ciudad del clima y las apps de radio, teléfono y música del equipo.
+- **Ajustes:** foto real de tu vehículo o color del dibujo, nombre del saludo, color de la app, hora de 24 horas, apagado automático, paisaje, animaciones, ciudad del clima y las apps de radio, teléfono y música del equipo.
 
 ---
 
@@ -69,9 +71,9 @@ Sin este permiso los botones de música igual funcionan, pero no se ve qué canc
 
 ## 4. Configurar (Mi Radio → Ajustes)
 
-- **Tu camioneta:** foto real o color del dibujo, y el nombre para el saludo.
+- **Tu vehículo:** foto real o color del dibujo, y el nombre para el saludo.
 - **Pantalla:** hora de 24 horas, apagado automático, paisaje y animaciones (apágalas si la radio va lenta).
-- **Apps de la radio:** si la radio, el teléfono o la música no abren, elige aquí la app correcta del equipo.
+- **Apps de la radio:** si la radio, el teléfono o la música no abren, elige aquí la app correcta del equipo. Cada fabricante usa apps distintas, así que esto se ajusta una sola vez.
 - **Clima:** escribe la ciudad. Necesita internet (WiFi o datos compartidos del celular).
 - **Teléfono:** agrega los contactos favoritos.
 - **Avisos por voz:** elige qué decir al encender y agrega recordatorios.
@@ -109,7 +111,7 @@ lib/
   estado.dart          Ajustes guardados y estado de la app
   sistema.dart         Conexión con Android (música, brillo, volumen, apps)
   paisaje.dart         Paisaje del inicio según la hora
-  camioneta.dart       Dibujo de la camioneta
+  camioneta.dart       Dibujo del vehículo
   clima.dart           Clima con Open-Meteo (sin clave)
   voz.dart             Avisos en voz alta
   pantallas/           Una página por archivo
