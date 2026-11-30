@@ -1,84 +1,125 @@
-Mi Radio: app de inicio para la radio de tu camioneta
+# Mi Radio
 
-Mi Radio reemplaza la pantalla principal de tu radio Android. Se abre sola cada vez que enciendes la camioneta. Está hecha para que una persona mayor la use sin complicarse: letras y botones grandes, y todo se configura una sola vez en Ajustes.
-Qué trae
+![Compilar APK](https://github.com/Anderaef/RadioCarro/actions/workflows/compilar-apk.yml/badge.svg)
 
-    Bienvenida al encender: la camioneta entra a la pantalla, prende las luces y la radio saluda en voz alta: buenos días con tu nombre, ponte el cinturón, el clima de hoy y tus recordatorios. Se cierra sola en unos segundos o con un toque.
-    Inicio: un paisaje de montaña que cambia con la hora (amanecer, día, atardecer y noche con estrellas y la camioneta con las luces prendidas), la hora en grande, la fecha, el clima con los próximos 4 días, tus apps favoritas y los botones de Panel rápido y Apagar pantalla. Abajo: la canción que suena, la radio FM, llamar rápido (tu primer favorito y el ECU 911) y los recordatorios de hoy.
-    Apagar pantalla: la pantalla se pone negra y la música sigue sonando. Toca en cualquier parte para encenderla. En Ajustes puedes hacer que se apague sola después de 5, 10 o 30 minutos sin tocarla (no se apaga mientras ves un video).
-    Panel rápido: brillo, volumen, silencio, apagar pantalla, apagar la música en 15, 30 o 60 minutos, WiFi, Bluetooth y ecualizador.
-    Música: nombre de la canción, artista y portada de lo que suene (Bluetooth, USB, Spotify, YouTube Music…). El fondo toma el color de la portada. Pausa, siguiente, anterior, barra para adelantar, volumen y ecualizador.
-    Videos: videoclips de tu USB con reproductor propio, pantalla completa, aleatorio y repetir. También abre YouTube y Netflix.
-    Radio FM: abre la app de radio de tu equipo con un toque.
-    Mapas: escribe un destino y ábrelo en Google Maps o Waze. Guarda Casa, Trabajo y Familia, y recuerda tus últimas búsquedas.
-    Teléfono: teclado grande, contactos favoritos que se llaman con un toque, llamadas recientes y acceso a los contactos del celular por Bluetooth.
-    Avisos por voz: saludo, cinturón, clima, mes de la matrícula y tus propios recordatorios con fecha (cita médica, pagar la luz…). Tiene botón para probar la voz.
-    Apps: todas las apps de la radio. Mantén presionada una para ponerla en el inicio (sale una estrella).
-    Ajustes: foto o color de la camioneta, nombre del saludo, color de la app, hora de 24 horas, apagar pantalla sola, paisaje automático o fijo, animaciones, ciudad del clima, permiso de música y las apps de radio, teléfono y música de tu equipo.
+App de inicio (launcher) para la radio Android tipo tablet de una camioneta Chevrolet de los años 2000. Reemplaza la pantalla principal del equipo y se abre sola cada vez que se enciende el carro.
 
-Está pensada para una radio de 4 GB de RAM: las páginas que no se ven quedan quietas, el paisaje se dibuja una sola vez y las animaciones se pueden apagar en Ajustes.
-Paso 1: Generar el APK (una sola vez)
-Opción A: En tu laptop con Windows
+Está pensada para que la use una persona mayor: letras y botones grandes, avisos por voz y todo se configura una sola vez en Ajustes. Funciona bien en radios de 4 GB de RAM: las páginas que no se ven quedan quietas, el paisaje se dibuja una sola vez y las animaciones se pueden apagar.
 
-    Necesitas Flutter y Android Studio. En una terminal, escribe flutter doctor y revisa que "Android toolchain" salga en verde. Si te pide licencias, ejecuta flutter doctor --android-licenses y acepta todo.
-    Descomprime la carpeta mi_radio.
-    Haz doble clic en preparar.bat.
-    Espera. La primera vez tarda varios minutos porque descarga lo necesario.
-    Cuando termine, el archivo MiRadio.apk queda dentro de la misma carpeta.
+## Funciones
 
-En Linux o Mac usa bash preparar.sh.
-Opción B: Que GitHub lo genere por ti, sin instalar nada
+- **Bienvenida al encender:** la camioneta entra a la pantalla, prende las luces y la radio saluda en voz alta con tu nombre, te recuerda el cinturón y dice el clima y tus recordatorios. Se cierra sola o con un toque.
+- **Inicio:** paisaje de montaña que cambia con la hora (amanecer, día, atardecer y noche con estrellas), reloj grande, fecha, clima con pronóstico de 4 días y apps favoritas. Abajo: la canción que suena, la radio FM, llamar rápido y los recordatorios de hoy.
+- **Apagar pantalla:** la pantalla queda en negro y la música sigue sonando. Se enciende con un toque. También puede apagarse sola después de 5, 10 o 30 minutos sin usarla (no se apaga mientras ves un video).
+- **Panel rápido:** brillo, volumen, silencio, apagar la música en 15, 30 o 60 minutos, WiFi, Bluetooth y ecualizador.
+- **Música:** canción, artista y portada de lo que suene (Bluetooth, USB, Spotify, YouTube Music…). El fondo toma el color de la portada. Tiene controles, barra de avance, volumen y ecualizador.
+- **Videos:** videoclips del USB en pantalla completa, con aleatorio y repetir. También abre YouTube y Netflix.
+- **Radio FM:** abre la app de radio del fabricante con un toque.
+- **Mapas:** destinos en Google Maps o Waze, lugares guardados (Casa, Trabajo, Familia) y búsquedas recientes.
+- **Teléfono:** teclado grande, contactos favoritos que se llaman con un toque, llamadas recientes y ECU 911.
+- **Avisos por voz:** saludo, cinturón, clima, mes de la matrícula y recordatorios propios con fecha (cita médica, pagar la luz…).
+- **Apps:** todas las apps del equipo. Mantén presionada una para ponerla en el inicio (sale una ⭐).
+- **Ajustes:** foto o color de la camioneta, nombre del saludo, color de la app, hora de 24 horas, apagado automático, paisaje, animaciones, ciudad del clima y las apps de radio, teléfono y música del equipo.
 
-    Crea un repositorio nuevo en GitHub.
-    Sube todo el contenido de la carpeta mi_radio, incluida la carpeta oculta .github.
-    Entra a la pestaña Actions. El proceso "Compilar APK" arranca solo y tarda unos 10 minutos.
-    Abre la ejecución terminada y descarga MiRadio-apk. Es un zip con el APK adentro.
+---
 
-Paso 2: Instalar en la radio
+## 1. Obtener el APK
 
-    Revisa que tu radio sea Android (Ajustes → Información). Tiene que ser Android 7 o más nuevo.
-    Copia MiRadio.apk a una memoria USB.
-    Conecta la memoria a la radio, abre el explorador de archivos y toca MiRadio.apk.
-    Si te pregunta, permite "Instalar apps de fuentes desconocidas".
-    Instálala y ábrela.
-    Hazla tu pantalla de inicio: presiona el botón de Inicio (la casita), elige Mi Radio y marca "Siempre".
-        Si no te pregunta, entra a Mi Radio → Ajustes → Cambiar app de inicio.
-        Algunas radios chinas tienen su propio inicio fijado en "Configuración de fábrica" (la clave suele ser 8888 o 1234). Ahí cambia solo la opción del launcher o inicio. No toques nada más.
+### Opción A: GitHub Actions (sin instalar nada)
 
-Paso 3: Dar el permiso de música (una sola vez)
+Cada vez que se sube un cambio a este repositorio, GitHub compila la app sola (tarda entre 10 y 15 minutos).
 
-Para que se vea el nombre de la canción y la portada:
+1. Entra a la pestaña **Actions**.
+2. Abre la última ejecución de **Compilar APK** que tenga visto verde ✓.
+3. Baja hasta **Artifacts** y descarga **MiRadio-apk**. Es un zip; adentro está `MiRadio.apk`.
 
-    Entra a Mi Radio → Ajustes → Dar permiso (o toca "Ver la canción que suena" en el inicio).
-    Se abre "Acceso a notificaciones". Activa Mi Radio y acepta.
-    Vuelve con el botón atrás. Listo.
+También puedes compilar a mano: **Actions → Compilar APK → Run workflow**.
+
+### Opción B: En una PC con Windows
+
+1. Instala [Flutter](https://flutter.dev) y Android Studio. En una terminal, escribe `flutter doctor` y revisa que "Android toolchain" salga en verde. Si te pide licencias, ejecuta `flutter doctor --android-licenses` y acepta todo.
+2. Descarga este repositorio (**Code → Download ZIP**) y descomprímelo.
+3. Haz doble clic en **`preparar.bat`**. La primera vez tarda varios minutos.
+4. Al terminar, `MiRadio.apk` queda en la misma carpeta.
+
+En Linux o Mac usa `bash preparar.sh`.
+
+---
+
+## 2. Instalar en la radio
+
+1. Revisa que la radio sea Android 7 o más nuevo (Ajustes → Información).
+2. Copia `MiRadio.apk` a una memoria USB.
+3. Conecta la memoria a la radio, abre el explorador de archivos y toca `MiRadio.apk`.
+4. Si te lo pide, permite **"Instalar apps de fuentes desconocidas"**.
+5. Instálala y ábrela.
+6. **Hazla la pantalla de inicio:** presiona el botón de Inicio (la casita), elige **Mi Radio** y marca **Siempre**.
+   - Si no pregunta, entra a Mi Radio → Ajustes → **Cambiar app de inicio**.
+   - Algunas radios chinas tienen el inicio fijado en "Configuración de fábrica" (la clave suele ser 8888 o 1234). Ahí cambia **solo** la opción del launcher. No toques nada más.
+
+## 3. Dar el permiso de música (una sola vez)
+
+Para ver el nombre de la canción y la portada:
+
+1. Mi Radio → Ajustes → **Dar permiso** (o toca "Ver la canción que suena" en el inicio).
+2. En "Acceso a notificaciones", activa **Mi Radio** y acepta.
+3. Vuelve con el botón atrás.
 
 Sin este permiso los botones de música igual funcionan, pero no se ve qué canción suena.
-Paso 4: Configurar (Mi Radio → Ajustes)
 
-    Tu camioneta: una foto real o el color del dibujo, y el nombre para el saludo.
-    Pantalla: hora de 24 horas, apagar sola, paisaje y animaciones (apágalas si la radio se pone lenta).
-    Apps de la radio: si la radio, el teléfono o la música no se abren, elige aquí la app correcta de tu equipo. Queda guardada.
-    Clima: escribe tu ciudad. Necesita internet (WiFi o los datos compartidos del celular).
-    Teléfono: agrega los contactos favoritos (Casa, hijos, doctor…).
-    Avisos por voz: elige qué decir al encender y agrega tus recordatorios.
+## 4. Configurar (Mi Radio → Ajustes)
 
-Para volver a como estaba
+- **Tu camioneta:** foto real o color del dibujo, y el nombre para el saludo.
+- **Pantalla:** hora de 24 horas, apagado automático, paisaje y animaciones (apágalas si la radio va lenta).
+- **Apps de la radio:** si la radio, el teléfono o la música no abren, elige aquí la app correcta del equipo.
+- **Clima:** escribe la ciudad. Necesita internet (WiFi o datos compartidos del celular).
+- **Teléfono:** agrega los contactos favoritos.
+- **Avisos por voz:** elige qué decir al encender y agrega recordatorios.
 
-Mi Radio → Ajustes → Cambiar app de inicio → elige el inicio original. También puedes desinstalar Mi Radio.
-Lo que depende de tu radio
+## Volver a como estaba
 
-    La sintonía FM, los contactos y llamadas por Bluetooth y la cámara de retro son apps del fabricante. Mi Radio las abre con un toque, pero no las reemplaza.
-    "Apagar pantalla" pone la pantalla en negro con el brillo al mínimo. En algunas radios la luz de fondo queda muy tenue en vez de apagarse del todo.
-    La bienvenida sale cuando la radio arranca. Si tu radio no se apaga del todo al quitar la llave (se queda "dormida"), la bienvenida no se repite cada vez.
-    Al elegir videos, Android los copia a la memoria de la radio. Con videos muy pesados tarda un poco la primera vez.
-    WiFi y Bluetooth abren los ajustes de Android, porque Android no deja que una app los prenda sola.
+Mi Radio → Ajustes → **Cambiar app de inicio** → elige el inicio original. También puedes desinstalar Mi Radio.
 
-Si algo falla al compilar
+---
 
-    Ejecuta flutter upgrade y vuelve a correr preparar.bat. La mayoría de los errores de Gradle, compileSdk o NDK se arreglan así.
-    Si sigue fallando, copia el mensaje de error completo y mándamelo para corregirlo.
+## Limitaciones
 
-Para probar sin la radio
+- La sintonía FM, las llamadas por Bluetooth y la cámara de retro son apps del fabricante: Mi Radio las abre, pero no las reemplaza.
+- WiFi y Bluetooth abren los ajustes de Android, porque Android no deja que una app los active sola.
+- En algunas radios, "Apagar pantalla" deja la luz de fondo muy tenue en vez de apagarla del todo.
+- La bienvenida sale cuando la radio arranca. Si la radio se queda "dormida" al quitar la llave en vez de apagarse, no se repite cada vez.
+- Al elegir videos, Android los copia a la memoria de la radio. Con videos muy pesados tarda un poco la primera vez.
 
-Conecta un celular o tablet Android con la depuración USB activada y ejecuta flutter run.
+## Si falla la compilación
+
+- **En GitHub:** abre la ejecución con ❌, toca el paso que falló y revisa las últimas líneas en rojo.
+- **En la PC:** ejecuta `flutter upgrade` y vuelve a correr `preparar.bat`. La mayoría de errores de Gradle, compileSdk o NDK se arreglan así.
+
+## Probar sin la radio
+
+Conecta un celular o tablet Android con la depuración USB activada y ejecuta `flutter run`.
+
+---
+
+## Estructura del proyecto
+
+```
+lib/
+  main.dart            Arranque, páginas y pantalla apagada
+  estado.dart          Ajustes guardados y estado de la app
+  sistema.dart         Conexión con Android (música, brillo, volumen, apps)
+  paisaje.dart         Paisaje del inicio según la hora
+  camioneta.dart       Dibujo de la camioneta
+  clima.dart           Clima con Open-Meteo (sin clave)
+  voz.dart             Avisos en voz alta
+  pantallas/           Una página por archivo
+plataforma_android/    MainActivity, servicio de notificaciones, manifest e íconos
+preparar.bat / .sh     Scripts para generar el APK
+.github/workflows/     Compilación automática en GitHub
+```
+
+**Hecho con:** Flutter · Kotlin · Open-Meteo · flutter_tts · video_player
+
+---
+
+Hecho por **Anderson Espinosa** ([@Anderaef](https://github.com/Anderaef)).
