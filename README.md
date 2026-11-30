@@ -1,4 +1,4 @@
-# Mi Radio 🚗📻
+# Mi Radio 
 
 ![Compilar APK](https://github.com/Anderaef/RadioCarro/actions/workflows/compilar-apk.yml/badge.svg)
 
