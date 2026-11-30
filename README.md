@@ -1,4 +1,4 @@
-# Mi Radio 
+# Mi Radio
 
 ![Compilar APK](https://github.com/Anderaef/RadioCarro/actions/workflows/compilar-apk.yml/badge.svg)
 
@@ -15,7 +15,7 @@ Funciona fluido en radios de gama media (desde 4 GB de RAM): las páginas que no
 - **Apagar pantalla:** la pantalla queda en negro y la música sigue sonando. Se enciende con un toque. También puede apagarse sola después de 5, 10 o 30 minutos sin usarla (no se apaga mientras ves un video).
 - **Panel rápido:** brillo, volumen, silencio, apagar la música en 15, 30 o 60 minutos, WiFi, Bluetooth y ecualizador.
 - **Música:** canción, artista y portada de lo que suene (Bluetooth, USB, Spotify, YouTube Music…). El fondo toma el color de la portada. Tiene controles, barra de avance, volumen y ecualizador.
-- **Videos:** videoclips del USB en pantalla completa, con aleatorio y repetir. También abre YouTube y Netflix.
+- **Videos:** videoclips del USB en pantalla completa, con aleatorio y repetir. Se leen directo de la memoria, sin copiarlos a la radio. También abre YouTube y Netflix.
 - **Radio FM:** abre la app de radio del fabricante con un toque.
 - **Mapas:** destinos en Google Maps o Waze, lugares guardados (Casa, Trabajo, Familia) y búsquedas recientes.
 - **Teléfono:** teclado grande, contactos favoritos que se llaman con un toque, llamadas recientes y botón de emergencia (ECU 911).
@@ -90,7 +90,7 @@ Mi Radio → Ajustes → **Cambiar app de inicio** → elige el inicio original.
 - WiFi y Bluetooth abren los ajustes de Android, porque Android no deja que una app los active sola.
 - En algunas radios, "Apagar pantalla" deja la luz de fondo muy tenue en vez de apagarla del todo.
 - La bienvenida sale cuando la radio arranca. Si la radio se queda "dormida" al quitar la llave en vez de apagarse, no se repite cada vez.
-- Al elegir videos, Android los copia a la memoria de la radio. Con videos muy pesados tarda un poco la primera vez.
+- Los videos se leen directo de la memoria USB: si la sacas, no se pueden ver hasta que la vuelvas a conectar.
 
 ## Si falla la compilación
 
@@ -99,7 +99,7 @@ Mi Radio → Ajustes → **Cambiar app de inicio** → elige el inicio original.
 
 ## Probar sin la radio
 
-Conecta un celular o tablet Android con la depuración USB activada y ejecuta `flutter run`.
+Conecta un celular o tablet Android con la depuración USB activada y ejecuta `flutter run`. También puedes instalar el APK en tu celular y abrirla como una app normal (sin ponerla como pantalla de inicio).
 
 ---
 
@@ -109,7 +109,7 @@ Conecta un celular o tablet Android con la depuración USB activada y ejecuta `f
 lib/
   main.dart            Arranque, páginas y pantalla apagada
   estado.dart          Ajustes guardados y estado de la app
-  sistema.dart         Conexión con Android (música, brillo, volumen, apps)
+  sistema.dart         Conexión con Android (música, brillo, volumen, apps, selector de archivos)
   paisaje.dart         Paisaje del inicio según la hora
   camioneta.dart       Dibujo del vehículo
   clima.dart           Clima con Open-Meteo (sin clave)
