@@ -6,22 +6,28 @@ App de inicio (launcher) para radios Android de carro, esas pantallas tipo table
 
 Sirve para cualquier marca y modelo de vehículo, siempre que la radio tenga Android 7 o más nuevo. Es fácil de usar para cualquier persona, incluso personas mayores: letras y botones grandes, avisos por voz y todo se configura una sola vez en Ajustes.
 
-Funciona fluido en radios de gama media (desde 4 GB de RAM): las páginas que no se ven quedan quietas, el paisaje se dibuja una sola vez y las animaciones se pueden apagar.
+Su estilo es el de un **tablero de carro**: fondo negro mate, detalles en ámbar, números grandes tipo velocímetro y nada de brillos que distraigan al manejar.
 
 ## Funciones
 
-- **Bienvenida al encender:** tu vehículo entra a la pantalla, prende las luces y la radio saluda en voz alta con tu nombre, te recuerda el cinturón y dice el clima y tus recordatorios. Se cierra sola o con un toque.
-- **Inicio:** paisaje de montaña que cambia con la hora (amanecer, día, atardecer y noche con estrellas), reloj grande, fecha, clima con pronóstico de 4 días y apps favoritas. Abajo: la canción que suena, la radio FM, llamar rápido y los recordatorios de hoy.
+- **Bienvenida al encender:** tu vehículo entra a la pantalla, prende las luces y la radio saluda en voz alta con tu nombre, te recuerda el cinturón y dice el clima y tus recordatorios. Al terminar la animación pasa sola al inicio, sin tocar nada.
+- **Inicio:** un paisaje de montaña que cambia solo con la hora (amanecer, día, atardecer y noche con estrellas y las luces del vehículo prendidas), el reloj en grande y la fecha. Abajo: la canción que suena, la radio FM y **Mis apps**, con 4 apps grandes a un toque.
 - **Apagar pantalla:** la pantalla queda en negro y la música sigue sonando. Se enciende con un toque. También puede apagarse sola después de 5, 10 o 30 minutos sin usarla (no se apaga mientras ves un video).
 - **Panel rápido:** brillo, volumen, silencio, apagar la música en 15, 30 o 60 minutos, WiFi, Bluetooth y ecualizador.
-- **Música:** canción, artista y portada de lo que suene (Bluetooth, USB, Spotify, YouTube Music…). El fondo toma el color de la portada. Tiene controles, barra de avance, volumen y ecualizador.
+- **Música:** canción, artista y portada de lo que suene (Bluetooth, USB, Spotify, YouTube Music…), con controles, barra de avance, volumen y ecualizador.
 - **Videos:** videoclips del USB en pantalla completa, con aleatorio y repetir. Se leen directo de la memoria, sin copiarlos a la radio. También abre YouTube y Netflix.
 - **Radio FM:** abre la app de radio del fabricante con un toque.
 - **Mapas:** destinos en Google Maps o Waze, lugares guardados (Casa, Trabajo, Familia) y búsquedas recientes.
 - **Teléfono:** teclado grande, contactos favoritos que se llaman con un toque, llamadas recientes y botón de emergencia (ECU 911).
 - **Avisos por voz:** saludo, cinturón, clima, mes de la matrícula y recordatorios propios con fecha (cita médica, pagar la luz…).
-- **Apps:** todas las apps del equipo. Mantén presionada una para ponerla en el inicio (sale una ⭐).
-- **Ajustes:** foto real de tu vehículo o color del dibujo, nombre del saludo, color de la app, hora de 24 horas, apagado automático, paisaje, animaciones, ciudad del clima y las apps de radio, teléfono y música del equipo.
+- **Apps:** todas las apps del equipo. Mantén presionada una para ponerla en **Mis apps** del inicio (sale una ⭐).
+- **Ajustes:** foto real de tu vehículo o color del dibujo, nombre del saludo, color de la app (ámbar, rojo, verde o azul), hora de 24 horas, apagado automático, animaciones, ciudad del clima y las apps de radio, teléfono y música del equipo.
+
+### Pensada para cualquier pantalla
+
+- **Se adapta sola:** funciona en radios de 7" y 10", en tablets y en celulares. En pantallas pequeñas todo se reduce en la misma proporción, sin quedar pegado ni cortado.
+- **Liviana:** va fluida en radios desde 4 GB de RAM. Las páginas que no se ven quedan quietas, el paisaje se dibuja una sola vez y las animaciones gastan muy poco (se pueden apagar en Ajustes).
+- **Avisa si se cierra:** si la app se cierra por un error, la próxima vez que se abra muestra el detalle para poder corregirlo.
 
 ---
 
@@ -29,11 +35,11 @@ Funciona fluido en radios de gama media (desde 4 GB de RAM): las páginas que no
 
 ### Opción A: GitHub Actions (sin instalar nada)
 
-Cada vez que se sube un cambio a este repositorio, GitHub compila la app sola (tarda entre 10 y 15 minutos).
+Cada vez que se sube un cambio a este repositorio, GitHub compila la app sola (tarda entre 5 y 15 minutos).
 
 1. Entra a la pestaña **Actions**.
 2. Abre la última ejecución de **Compilar APK** que tenga visto verde ✓.
-3. Baja hasta **Artifacts** y descarga **MiRadio-apk**. Es un zip; adentro está `MiRadio.apk`.
+3. Baja hasta **Artifacts** (si no aparece, recarga la página con F5) y descarga **MiRadio-apk**. Es un zip; adentro está `MiRadio.apk`.
 
 También puedes compilar a mano: **Actions → Compilar APK → Run workflow**.
 
@@ -59,11 +65,13 @@ En Linux o Mac usa `bash preparar.sh`.
    - Si no pregunta, entra a Mi Radio → Ajustes → **Cambiar app de inicio**.
    - Algunas radios chinas tienen el inicio fijado en "Configuración de fábrica" (la clave suele ser 8888 o 1234). Ahí cambia **solo** la opción del launcher. No toques nada más.
 
+> **Para actualizar:** cada compilación de GitHub sale con una firma distinta. Si al instalar una versión nueva dice "App no instalada", desinstala la anterior primero.
+
 ## 3. Dar el permiso de música (una sola vez)
 
 Para ver el nombre de la canción y la portada:
 
-1. Mi Radio → Ajustes → **Dar permiso** (o toca "Ver la canción que suena" en el inicio).
+1. Mi Radio → Ajustes → **Dar permiso**.
 2. En "Acceso a notificaciones", activa **Mi Radio** y acepta.
 3. Vuelve con el botón atrás.
 
@@ -72,9 +80,10 @@ Sin este permiso los botones de música igual funcionan, pero no se ve qué canc
 ## 4. Configurar (Mi Radio → Ajustes)
 
 - **Tu vehículo:** foto real o color del dibujo, y el nombre para el saludo.
-- **Pantalla:** hora de 24 horas, apagado automático, paisaje y animaciones (apágalas si la radio va lenta).
+- **Pantalla:** hora de 24 horas, apagado automático y animaciones (apágalas si la radio va lenta).
 - **Apps de la radio:** si la radio, el teléfono o la música no abren, elige aquí la app correcta del equipo. Cada fabricante usa apps distintas, así que esto se ajusta una sola vez.
 - **Clima:** escribe la ciudad. Necesita internet (WiFi o datos compartidos del celular).
+- **Mis apps:** en la página Apps, mantén presionadas las 4 que más uses.
 - **Teléfono:** agrega los contactos favoritos.
 - **Avisos por voz:** elige qué decir al encender y agrega recordatorios.
 
@@ -99,7 +108,7 @@ Mi Radio → Ajustes → **Cambiar app de inicio** → elige el inicio original.
 
 ## Probar sin la radio
 
-Conecta un celular o tablet Android con la depuración USB activada y ejecuta `flutter run`. También puedes instalar el APK en tu celular y abrirla como una app normal (sin ponerla como pantalla de inicio).
+Instala el APK en un celular o tablet Android y ábrela como una app normal (sin ponerla como pantalla de inicio). También puedes conectar el equipo con la depuración USB activada y ejecutar `flutter run`.
 
 ---
 
@@ -107,9 +116,10 @@ Conecta un celular o tablet Android con la depuración USB activada y ejecuta `f
 
 ```
 lib/
-  main.dart            Arranque, páginas y pantalla apagada
+  main.dart            Arranque, páginas, pantalla apagada y adaptación a la pantalla
   estado.dart          Ajustes guardados y estado de la app
   sistema.dart         Conexión con Android (música, brillo, volumen, apps, selector de archivos)
+  tema.dart            Colores y piezas del estilo tablero
   paisaje.dart         Paisaje del inicio según la hora
   camioneta.dart       Dibujo del vehículo
   clima.dart           Clima con Open-Meteo (sin clave)
@@ -124,4 +134,4 @@ preparar.bat / .sh     Scripts para generar el APK
 
 ---
 
-Hecho por **Anderson Espinosa** ([@Anderaef](https://github.com/Anderaef)).
+Versión 2.2 · Hecho por **Anderson Espinosa** ([@Anderaef](https://github.com/Anderaef)).
